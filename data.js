@@ -1,269 +1,253 @@
-/* Cloud Tracks — data. كل سعر/ميعاد هنا اتأكد من الصفحة الرسمية بتاريخ 2026-12-23 */
+/* Cloud Tracks — data module. كل سعر أو ميعاد هنا متأكد منه من الصفحة الرسمية بتاريخ 2026-12-23.
+   refresh: بدّل الملف ده بس وارفع — الرندر هيعيد النشر لوحده. */
 window.DATA = {
-  verified: "2026-12-23",
-  verifiedLabel: "٢٣ ديسمبر ٢٠٢٦",
+  updated: "2026-12-23",
+  updatedLabel: "٢٣ ديسمبر ٢٠٢٦",
+  providers: [
+    { id: "aws", name: "AWS", short: "AWS" },
+    { id: "azure", name: "Azure", short: "Azure" },
+    { id: "gcp", name: "Google Cloud", short: "GCP" },
+    { id: "oracle", name: "Oracle Cloud", short: "Oracle" },
+    { id: "ibm", name: "IBM Cloud", short: "IBM" },
+    { id: "alibaba", name: "Alibaba Cloud", short: "Alibaba" },
+    { id: "vendor", name: "مزودين مستقلين", short: "Vendors" }
+  ],
   tracks: [
     {
-      id: "security",
-      name: "أمن الكلاود",
-      en: "Cloud Security",
-      hue: "#4fe0c8",
+      id: "security", name: "أمن الكلاود", en: "Cloud Security", hue: "#4fe0c8",
       tagline: "تحمي حسابات الكلاود: صلاحيات، تشفير، وكشف تهديدات قبل ما تحصل.",
-      demand: [
-        "IAM وصلاحيات أقل ما يمكن (least privilege)",
-        "شبكات وVPC وحدود الثقة بين الأنظمة",
-        "تشفير وKMS وإدارة الأسرار",
-        "مراقبة وكشف تهديدات: CloudTrail، GuardDuty، Security Hub",
-        "امتثال: CIS Benchmarks، ISO 27001، PCI DSS"
-      ],
-      certs: [
-        { name: "AWS Certified Cloud Practitioner", code: "CLF-C02", provider: "AWS", level: "Foundational", cost: "100 USD", link: "https://aws.amazon.com/certification/certified-cloud-practitioner/", note: "أساسيات السحابة والمصطلحات. ابدأ بيها لو لسه جديد." },
-        { name: "AWS Certified Solutions Architect – Associate", code: "SAA-C03", provider: "AWS", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-solutions-architect-associate/", note: "أمن الكلاود مبني على فهم المعمارية، مش حفظ خدمات." },
-        { name: "AWS Certified Security – Specialty", code: "SCS-C02", provider: "AWS", level: "Specialty", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-security-specialty/", note: "الشهادة الأساسية في المسار: هوية، تشفير، مراقبة، واستجابة." },
-        { name: "Google Professional Cloud Security Engineer", provider: "Google Cloud", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification/cloud-security-engineer", note: "لو شغلك على GCP أو شركة بتستخدمه." },
-        { name: "CompTIA Security+", provider: "CompTIA", level: "أساس محايد", cost: "السعر على صفحة CompTIA", link: "https://www.comptia.org/certifications/security", note: "أساس أمني عام، مفيد لو لسه بتدخل المجال." }
-      ],
+      demand: ["IAM وصلاحيات أقل ما يمكن (least privilege)", "شبكات وVPC وحدود الثقة", "تشفير وKMS وإدارة الأسرار", "مراقبة وكشف تهديدات", "امتثال: CIS، ISO 27001، PCI DSS"],
+      ladder: {
+        aws: [
+          { name: "AWS Certified Security – Specialty", code: "SCS-C02", level: "Specialty", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-security-specialty/", note: "الشهادة الأساسية في المسار: هوية، تشفير، مراقبة، استجابة." },
+          { name: "AWS Certified Cloud Practitioner", code: "CLF-C02", level: "Foundational", cost: "100 USD", link: "https://aws.amazon.com/certification/certified-cloud-practitioner/", note: "ابدأ بيها لو لسه جديد على السحابة." },
+          { name: "AWS Certified Solutions Architect – Associate", code: "SAA-C03", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-solutions-architect-associate/", note: "الأمن مبني على فهم المعمارية مش حفظ خدمات." }
+        ],
+        azure: [
+          { name: "Microsoft Certified: Azure Security Engineer Associate", code: "AZ-500", level: "Associate", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-security-engineer/", note: "مكافئ SCS-C02 على Azure: هوية، شبكة، حماية بيانات." },
+          { name: "Microsoft Certified: Azure Fundamentals", code: "AZ-900", level: "Fundamentals", cost: "99 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/", note: "نقطة البداية، وأرخص امتحان في المسار." },
+          { name: "Microsoft Certified: Cybersecurity Architect Expert", code: "SC-100", level: "Expert", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/cybersecurity-architect-expert/", note: "تصميم استراتيجية أمن على مستوى المؤسسة." }
+        ],
+        gcp: [
+          { name: "Google Professional Cloud Security Engineer", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification/cloud-security-engineer", note: "مكافئ SCS-C02 على GCP." },
+          { name: "Google Cloud Digital Leader", level: "Foundational", cost: "99 USD", link: "https://cloud.google.com/learn/certification/cloud-digital-leader", note: "مدخل غير تقني لأساسيات السحابة." }
+        ],
+        oracle: [
+          { name: "OCI Foundations Associate", level: "Foundational", cost: "مجاني", link: "https://blogs.oracle.com/oracleuniversity/what-does-it-cost-to-get-oracle-certified", note: "أوراكل بتدي شهادات الأساس مجانًا بالكامل: تدريب + امتحان." },
+          { name: "OCI Security Professional", level: "Professional", cost: "245 USD", link: "https://blogs.oracle.com/oracleuniversity/what-does-it-cost-to-get-oracle-certified", note: "التدريب مجاني، الامتحان 245 دولار." }
+        ]
+      },
       trainings: [
-        { title: "Security Engineer (مسار كامل)", provider: "TryHackMe", level: "مبتدئ → متوسط", cost: "مجاني في الغرف المجانية · Premium 16.99$/شهر", link: "https://tryhackme.com/paths", note: "غرف عملية على أدوات أمن حقيقية، مش فيديوهات." },
-        { title: "Defending AWS", provider: "TryHackMe", level: "متوسط", cost: "Premium", link: "https://tryhackme.com/paths", note: "دفاع على AWS: اكتشاف واستجابة داخل بيئة سحابية." },
-        { title: "AWS Security Fundamentals + labs", provider: "AWS Skill Builder", level: "مبتدئ", cost: "مجاني · اشتراك 29$/شهر", link: "https://skillbuilder.aws/", note: "المحتوى الرسمي من AWS، وفيه Free tier." },
-        { title: "مسارات الشبكات والأمن", provider: "Mahara Tech (ITI)", level: "مختلف", cost: "مجاني", link: "https://maharatech.gov.eg/course/index.php", note: "منحة ITI المصرية، شهادات حضور مجانية." },
-        { title: "كورسات Cloud Security", provider: "Coursera", level: "مختلف", cost: "المساعدة المالية متاحة", link: "https://www.coursera.org/browse/information-technology/cloud-computing", note: "تقدّم على financial aid وتاخد الكورس مجانًا." }
+        { title: "Security Engineer (مسار كامل)", provider: "TryHackMe", cost: "Premium 16.99$/شهر", link: "https://tryhackme.com/paths", note: "غرف عملية على أدوات أمن حقيقية.", released: "2025-06" },
+        { title: "Defending AWS", provider: "TryHackMe", cost: "Premium", link: "https://tryhackme.com/paths", note: "اكتشاف واستجابة داخل بيئة سحابية.", released: "2025-11" },
+        { title: "AWS Security Fundamentals + labs", provider: "AWS Skill Builder", cost: "مجاني · 29$/شهر", link: "https://skillbuilder.aws/", note: "المحتوى الرسمي من AWS وفيه Free tier." },
+        { title: "مسارات الشبكات والأمن", provider: "Mahara Tech (ITI)", cost: "مجاني", link: "https://maharatech.gov.eg/course/index.php", note: "منحة ITI المصرية بشهادات حضور مجانية." }
       ]
     },
     {
-      id: "devsecops",
-      name: "DevSecOps",
-      en: "DevSecOps",
-      hue: "#ff9f6e",
-      tagline: "تدخّل الأمن جوّه خط الإنتاج: كود، صور، أسرار، وبنية تحتية — كله متفحص قبل النشر.",
-      demand: [
-        "CI/CD pipelines (GitHub Actions، GitLab CI)",
-        "فحص الكود والتبعيات (SAST/SCA) وفحص صور الكونتينر",
-        "إدارة الأسرار والمفاتيح",
-        "IaC آمن (Terraform) وسياسات (OPA)",
-        "مراقبة بعد النشر واستجابة للحوادث"
-      ],
-      certs: [
-        { name: "AWS Certified Solutions Architect – Associate", provider: "AWS", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-solutions-architect-associate/", note: "الأساس اللي كل مسار AWS بيبني عليه." },
-        { name: "AWS Certified DevOps Engineer – Professional", provider: "AWS", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-devops-engineer-professional/", note: "أقرب شهادة AWS للـDevSecOps: أتمتة، أمان، ومراقبة." },
-        { name: "Certified Kubernetes Administrator (CKA)", provider: "CNCF / Linux Foundation", level: "متوسط → متقدم", cost: "445 USD", link: "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/", note: "امتحان عملي بالكامل. قوي جدًا في السوق." },
-        { name: "HashiCorp Terraform Associate", provider: "HashiCorp", level: "Associate", cost: "السعر على صفحة HashiCorp", link: "https://developer.hashicorp.com/certifications/infrastructure-automation", note: "Terraform بقى لغة البنية التحتية." }
-      ],
+      id: "devsecops", name: "DevSecOps", en: "DevSecOps", hue: "#ff9f6e",
+      tagline: "تدخّل الأمن جوّه خط الإنتاج: كود، صور، أسرار، وبنية تحتية.",
+      demand: ["CI/CD pipelines", "فحص الكود والتبعيات (SAST/SCA)", "إدارة الأسرار", "IaC آمن وسياسات", "مراقبة بعد النشر"],
+      ladder: {
+        aws: [
+          { name: "AWS Certified DevOps Engineer – Professional", code: "DOP-C02", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-devops-engineer-professional/", note: "أقرب شهادة AWS للـDevSecOps: أتمتة وأمان ومراقبة." },
+          { name: "AWS Certified Solutions Architect – Associate", code: "SAA-C03", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-solutions-architect-associate/", note: "الأساس اللي كل مسار AWS بيبني عليه." }
+        ],
+        azure: [
+          { name: "Microsoft Certified: DevOps Engineer Expert", code: "AZ-400", level: "Expert", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/", note: "مكافئ DOP-C02: pipelines، إصدارات، أمان السلسلة." },
+          { name: "Microsoft Certified: Azure Administrator Associate", code: "AZ-104", level: "Associate", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/", note: "لازم تفهم إدارة الاشتراكات قبل الأتمتة." }
+        ],
+        gcp: [
+          { name: "Google Professional Cloud DevOps Engineer", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification", note: "SRE وCI/CD على GCP." }
+        ],
+        vendor: [
+          { name: "Certified Kubernetes Administrator (CKA)", provider: "CNCF / Linux Foundation", level: "Hands-on", cost: "445 USD", link: "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/", note: "امتحان عملي بالكامل، قوي جدًا في السوق." },
+          { name: "HashiCorp Terraform Associate", provider: "HashiCorp", level: "Associate", cost: "السعر على الصفحة الرسمية", link: "https://developer.hashicorp.com/certifications/infrastructure-automation", note: "Terraform بقى لغة البنية التحتية." }
+        ]
+      },
       trainings: [
-        { title: "DevSecOps (مسار)", provider: "TryHackMe", level: "متوسط", cost: "Premium 16.99$/شهر", link: "https://tryhackme.com/paths", note: "أمن داخل pipeline فعلي." },
-        { title: "DevOps وKubernetes وTerraform", provider: "KodeKloud", level: "مبتدئ → متقدم", cost: "من 15$/شهر (سنوي)", link: "https://kodekloud.com/", note: "مختبرات تفاعلية، أحسن من فيديوهات بس." },
-        { title: "AWS Skill Builder — DevOps labs", provider: "AWS Skill Builder", level: "متوسط", cost: "مجاني · 29$/شهر", link: "https://skillbuilder.aws/", note: "Labs رسمية على AWS." }
+        { title: "DevSecOps (مسار)", provider: "TryHackMe", cost: "Premium 16.99$/شهر", link: "https://tryhackme.com/paths", note: "أمن داخل pipeline فعلي." },
+        { title: "DevOps وKubernetes وTerraform", provider: "KodeKloud", cost: "من 15$/شهر", link: "https://kodekloud.com/", note: "مختبرات تفاعلية، أحسن من فيديوهات بس." },
+        { title: "AWS Skill Builder — DevOps labs", provider: "AWS Skill Builder", cost: "مجاني · 29$/شهر", link: "https://skillbuilder.aws/", note: "Labs رسمية على AWS." }
       ]
     },
     {
-      id: "devops",
-      name: "Cloud DevOps",
-      en: "Cloud DevOps",
-      hue: "#7fc4ff",
-      tagline: "تبني البنية التحتية وتسلّمها: كود يعمل، نشر آلي، ونظام بيراقب نفسه.",
-      demand: [
-        "Linux وشبكات (ده الأساس اللي كل حاجة فوقه)",
-        "IaC: Terraform وCloudFormation",
-        "Containers وKubernetes",
-        "CI/CD وأتمتة النشر",
-        "مراقبة وSLO وتعامل مع الأعطال"
-      ],
-      certs: [
-        { name: "AWS Certified CloudOps Engineer – Associate", provider: "AWS", level: "Associate", cost: "السعر على صفحة AWS", link: "https://aws.amazon.com/certification/", note: "شهادة AWS الجديدة للعمليات السحابية." },
-        { name: "AWS Certified DevOps Engineer – Professional", provider: "AWS", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-devops-engineer-professional/", note: "الهدف النهائي في المسار ده على AWS." },
-        { name: "Certified Kubernetes Administrator (CKA)", provider: "CNCF / Linux Foundation", level: "متقدم", cost: "445 USD", link: "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/", note: "Kubernetes هي قلب الـDevOps اليومين دول." }
-      ],
+      id: "architecture", name: "معمارية الحلول", en: "Solutions Architecture", hue: "#8ea2ff",
+      tagline: "تصمّم أنظمة تشيل حمل حقيقي وبتتكلف أقل، وتقدر تشرح كل قرار.",
+      demand: ["تصميم High availability وmulti-region", "اختيار الخدمة الصح لكل حالة", "التكلفة والأداء (trade-offs)", "أمن ومعمارية جاهزة للتوسع", "توثيق وشرح القرارات"],
+      ladder: {
+        aws: [
+          { name: "AWS Certified Solutions Architect – Professional", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-solutions-architect-professional/", note: "أعلى مستوى معمارية في AWS." },
+          { name: "AWS Certified Solutions Architect – Associate", code: "SAA-C03", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-solutions-architect-associate/", note: "أشهر شهادة سحابة في السوق المصري والخليجي." }
+        ],
+        azure: [
+          { name: "Microsoft Certified: Azure Solutions Architect Expert", code: "AZ-305", level: "Expert", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/", note: "مكافئ SAP-C02 على Azure." },
+          { name: "Microsoft Certified: Azure Administrator Associate", code: "AZ-104", level: "Associate", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/", note: "شرط عملي قبل AZ-305." }
+        ],
+        gcp: [
+          { name: "Google Professional Cloud Architect", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification/cloud-architect", note: "من أعلى الشهادات سعرًا في السوق عالميًا." }
+        ],
+        oracle: [
+          { name: "OCI Architect Associate", level: "Associate", cost: "245 USD", link: "https://blogs.oracle.com/oracleuniversity/what-does-it-cost-to-get-oracle-certified", note: "التدريب مجاني على Oracle University." }
+        ]
+      },
       trainings: [
-        { title: "Kubernetes وTerraform وCI/CD", provider: "KodeKloud", level: "مبتدئ → متقدم", cost: "من 15$/شهر (سنوي)", link: "https://kodekloud.com/", note: "مختبرات hands-on في المتصفح." },
-        { title: "AWS Skill Builder — labs وexam prep", provider: "AWS Skill Builder", level: "مختلف", cost: "مجاني · 29$/شهر", link: "https://skillbuilder.aws/", note: "التحضير الرسمي لشهادات AWS." },
-        { title: "مسارات الشبكات وLinux", provider: "Mahara Tech (ITI)", level: "مبتدئ", cost: "مجاني", link: "https://maharatech.gov.eg/course/index.php", note: "أساس Linux والشبكات بدون تكلفة." }
+        { title: "AWS Solutions Architect (مسار)", provider: "KodeKloud / Coursera", cost: "من 15$/شهر · Coursera Plus 199$/سنة", link: "https://kodekloud.com/", note: "شرح + labs قبل الامتحان." },
+        { title: "Well-Architected Labs", provider: "AWS Skill Builder", cost: "مجاني", link: "https://skillbuilder.aws/", note: "تمارين على أعمدة Well-Architected." }
       ]
     },
     {
-      id: "architecture",
-      name: "Solutions Architecture",
-      en: "Solutions Architecture",
-      hue: "#b78bff",
-      tagline: "تصمّم الحل: خدمات إيه، بتوصل إزاي، وبأي تكلفة — وتقنع العميل والteam.",
-      demand: [
-        "تصميم أنظمة متاحة (HA) وقابلة للتوسع",
-        "اختيار الخدمة الصح والتكلفة الصح (cost optimization)",
-        "شبكات وهوية وحدود بين الأنظمة",
-        "الترحيل للسحابة (migration) وWell-Architected",
-        "شرح التصميم وتوثيقه"
-      ],
-      certs: [
-        { name: "AWS Certified Solutions Architect – Associate", provider: "AWS", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-solutions-architect-associate/", note: "أشهر شهادة سحابية في السوق، وأكثرها طلبًا." },
-        { name: "AWS Certified Solutions Architect – Professional", provider: "AWS", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-solutions-architect-professional/", note: "تصميمات معقدة ومتعددة الحسابات." },
-        { name: "Google Professional Cloud Architect", provider: "Google Cloud", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification/cloud-architect", note: "النسخة المعتمدة على GCP." },
-        { name: "Microsoft Certified: Azure Solutions Architect Expert", provider: "Microsoft", level: "Expert", cost: "حوالي 165 USD للامتحان", link: "https://learn.microsoft.com/en-us/credentials/browse/", note: "لو شركتك على Azure." }
-      ],
+      id: "aiml", name: "AI و ML على الكلاود", en: "Cloud AI/ML", hue: "#c58bff",
+      tagline: "تبني وتشغّل موديلات على الكلاود: بيانات، تدريب، ونشر بتكلفة معقولة.",
+      demand: ["RAG والـembeddings", "تدريب وضبط الموديلات", "نشر الموديل ومراقبته", "اختيار GPU/TPU والتكلفة", "أمان البيانات والخصوصية"],
+      ladder: {
+        aws: [
+          { name: "AWS Certified AI Practitioner", code: "AIF-C01", level: "Foundational", cost: "100 USD", link: "https://aws.amazon.com/certification/certified-ai-practitioner/", note: "أول شهادة AI من AWS، مناسبة كبداية." },
+          { name: "AWS Certified Machine Learning Engineer – Associate", code: "MLA-C01", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/", note: "هندسة ML عمليًا: pipelines ونشر." },
+          { name: "AWS Certified Generative AI Developer – Professional", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-generative-ai-developer-professional/", note: "أحدث شهادة GenAI من AWS." }
+        ],
+        azure: [
+          { name: "Microsoft Certified: Azure AI Engineer Associate", code: "AI-102", level: "Associate", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-engineer/", note: "مكافئ MLA-C01 على Azure، وتركيزه على Azure AI Foundry." },
+          { name: "Microsoft Certified: Azure Fundamentals", code: "AZ-900", level: "Fundamentals", cost: "99 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/", note: "ابدأ من هنا لو Azure جديد عليك." }
+        ],
+        gcp: [
+          { name: "Google Professional Machine Learning Engineer", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification/machine-learning-engineer", note: "أقوى شهادة ML سحابية، وتغطي Gemini وVertex AI." }
+        ],
+        ibm: [
+          { name: "IBM watsonx / AI Engineering credentials", level: "متعدد", cost: "التفاصيل على صفحة IBM", link: "https://www.ibm.com/training/credentials", note: "IBM بتدي badges وشهادات في watsonx، مفيدة لو الشركة بتستخدم IBM." }
+        ]
+      },
       trainings: [
-        { title: "AWS 2: Becoming a Solutions Architect", provider: "Manara", level: "متوسط", cost: "برنامج تدريبي بمقعد امتحان", link: "https://support.manara.tech/knowledge/how-to-get-the-voucher-for", note: "مسار منظم + فرصة مقعد امتحان مجاني بشروط." },
-        { title: "Well-Architected وexam prep", provider: "AWS Skill Builder", level: "متوسط", cost: "مجاني · 29$/شهر", link: "https://skillbuilder.aws/", note: "مراجعة الأعمدة الستة قبل الامتحان." },
-        { title: "كورسات Cloud Architecture", provider: "Coursera", level: "مختلف", cost: "المساعدة المالية متاحة", link: "https://www.coursera.org/browse/information-technology/cloud-computing", note: "أساس أكاديمي من جامعات وشركات." }
+        { title: "Google Cloud Skills Boost — Generative AI", provider: "Google Cloud Skills Boost", cost: "الاشتراك على صفحة Google", link: "https://www.cloudskillsboost.google/", note: "مختبرات Gemini وVertex AI رسمية.", released: "2026-09" },
+        { title: "AWS Skill Builder — AI/ML", provider: "AWS Skill Builder", cost: "مجاني · 29$/شهر", link: "https://skillbuilder.aws/", note: "مسارات Bedrock وSageMaker." },
+        { title: "Machine Learning Specialization", provider: "Coursera", cost: "Coursera Plus 199$/سنة", link: "https://www.coursera.org/courseraplus", note: "أساس نظري قوي قبل الشهادات." }
       ]
     },
     {
-      id: "aiml",
-      name: "Cloud AI/ML",
-      en: "Cloud AI & ML",
-      hue: "#ff7ad0",
-      tagline: "تبني وتشغّل موديلات وتطبيقات AI على السحابة: بيانات، تدريب، ونشر آمن.",
-      demand: [
-        "أساس ML: إحصاء، تدريب، تقييم",
-        "خدمات AI المُدارة (SageMaker، Vertex AI، Azure AI)",
-        "RAG وLLMs وتطبيقات Generative AI",
-        "بيانات وpipelines للتدريب",
-        "أمان ومسؤولية الموديل (guardrails)"
-      ],
-      certs: [
-        { name: "AWS Certified AI Practitioner", provider: "AWS", level: "Foundational", cost: "100 USD", link: "https://aws.amazon.com/certification/certified-ai-practitioner/", note: "مدخل سريع لـAI على AWS بدون كود كتير." },
-        { name: "AWS Certified Machine Learning Engineer – Associate", provider: "AWS", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/", note: "بناء ونشر الموديلات على AWS." },
-        { name: "AWS Certified Generative AI Developer – Professional", provider: "AWS", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-generative-ai-developer-professional/", note: "شهادة جديدة للـGenAI، والسوق بيتحرك ناحيتها." },
-        { name: "Google Professional Machine Learning Engineer", provider: "Google Cloud", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification/machine-learning-engineer", note: "النسخة المعتمدة على Vertex AI." },
-        { name: "Microsoft Certified: Azure AI Engineer", provider: "Microsoft", level: "Associate", cost: "حوالي 165 USD للامتحان", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-engineer/", note: "AI-102 لمنصات Azure." }
-      ],
+      id: "pentest", name: "اختبار اختراق الكلاود", en: "Cloud Pentesting", hue: "#ff7d9c",
+      tagline: "تهاجم بيئة سحابية بإذن: تثغرات الصلاحيات والشبكة والتخزين.",
+      demand: ["هجوم على IAM وصلاحيات زايدة", "تثغرات metadata وSSRF", "تصعيد صلاحيات في الكلاود", "تقييم تخزين وKMS", "كتابة تقرير وتوصيات"],
+      ladder: {
+        aws: [
+          { name: "AWS Certified Security – Specialty", code: "SCS-C02", level: "Specialty", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-security-specialty/", note: "تفهم الدفاع قبل ما تهاجم." },
+          { name: "AWS Certified Penetration Testing (متوقف عن الاستلام)", level: "Specialty", cost: "—", link: "https://aws.amazon.com/certification/", note: "AWS وقفت استلام امتحان اختبار الاختراق، فالسوق بيعتمد على OSCP وCPTS." }
+        ],
+        vendor: [
+          { name: "OSCP (PEN-200)", provider: "OffSec", level: "Hands-on", cost: "من 1,699 USD", link: "https://www.offsec.com/courses/pen-200/", note: "أشهر شهادة اختراق عملية، مش سحابية بس." },
+          { name: "Web Security Academy", provider: "PortSwigger", level: "مجاني", cost: "مجاني", link: "https://portswigger.net/web-security", note: "أحسن محتوى مجاني لثغرات الويب اللي بتوصل للسحابة." }
+        ]
+      },
       trainings: [
-        { title: "AWS Skill Builder — AI وML", provider: "AWS Skill Builder", level: "مبتدئ → متقدم", cost: "مجاني · 29$/شهر", link: "https://skillbuilder.aws/", note: "كورسات رسمية + exam prep للشهادات." },
-        { title: "مسارات Generative AI وVertex AI", provider: "Google Skills", level: "مختلف", cost: "فيه محتوى مجاني + اشتراك", link: "https://skills.google/", note: "معامل Google Cloud التعليمية." },
-        { title: "Machine Learning وAI", provider: "Coursera", level: "مبتدئ → متقدم", cost: "المساعدة المالية متاحة", link: "https://www.coursera.org/browse/information-technology/cloud-computing", note: "أساس رياضي قوي قبل الشهادات." }
+        { title: "مسارات Offensive Security", provider: "TryHackMe", cost: "Premium 16.99$/شهر", link: "https://tryhackme.com/paths", note: "غرف هجوم عملية، وبعضها سحابي." },
+        { title: "Cloud Pentesting labs", provider: "Hack The Box / PortSwigger", cost: "مجاني · اشتراك اختياري", link: "https://portswigger.net/web-security", note: "ابدأ بالمجاني وكمّل بلابات مدفوعة." }
       ]
     },
     {
-      id: "pentest",
-      name: "اختبار اختراق الكلاود",
-      en: "Cloud Pentesting",
-      hue: "#ff7a7a",
-      tagline: "تهاجم بيئات سحابية بإذن: تلقى الثغرة، تثبت الأثر، وتكتب تقرير.",
-      demand: [
-        "شبكات وLinux وWindows",
-        "Web app security (OWASP Top 10)",
-        "AD وprivilege escalation",
-        "أخطاء إعدادات الكلاود (S3 عام، IAM فضفاض، metadata)",
-        "كتابة تقرير واستغلال مسؤول"
-      ],
-      certs: [
-        { name: "TryHackMe — Jr Penetration Tester (شهادة المسار)", provider: "TryHackMe", level: "مبتدئ", cost: "Premium 16.99$/شهر", link: "https://tryhackme.com/paths", note: "أرخص وأسرع بداية عملية في المسار." },
-        { name: "CompTIA PenTest+", provider: "CompTIA", level: "Associate", cost: "السعر على صفحة CompTIA", link: "https://www.comptia.org/certifications/security", note: "شهادة اختراق محايدة، معترف بيها في الجهات الحكومية." },
-        { name: "OSCP (PEN-200)", provider: "OffSec", level: "متقدم", cost: "من 1,699 USD (كورس + امتحان)", link: "https://www.offsec.com/courses/pen-200/", note: "أصعب وأقوى شهادة عملية هنا، وبتحتاج وقت جدًا." },
-        { name: "AWS Certified Security – Specialty", provider: "AWS", level: "Specialty", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-security-specialty/", note: "تفهم الدفاع عشان تهاجم صح." }
-      ],
+      id: "data", name: "بيانات الكلاود", en: "Cloud Data", hue: "#7fd4ff",
+      tagline: "تخزين ومعالجة بيانات بحجم كبير: مستودعات، streaming، وتكلفة.",
+      demand: ["مستودعات بيانات (warehouse)", "ETL/ELT وpipelines", "Streaming وKafka/Kinesis", "تحسين استعلامات وتكلفة", "جودة البيانات والحكم عليها"],
+      ladder: {
+        aws: [
+          { name: "AWS Certified Data Engineer – Associate", code: "DEA-C01", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-data-engineer-associate/", note: "الشهادة الأساسية لبيانات AWS." },
+          { name: "AWS Certified Machine Learning Engineer – Associate", code: "MLA-C01", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/", note: "تكمّل مسار البيانات لو رايح AI." }
+        ],
+        azure: [
+          { name: "Microsoft Certified: Azure Data Engineer Associate", code: "DP-203", level: "Associate", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-engineer/", note: "مكافئ DEA-C01 على Azure." },
+          { name: "Microsoft Certified: Azure Database Administrator Associate", code: "DP-300", level: "Associate", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-database-administrator-associate/", note: "لو شغلك قواعد بيانات أكتر من pipelines." }
+        ],
+        gcp: [
+          { name: "Google Professional Data Engineer", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification/data-engineer", note: "BigQuery وDataflow، من أقوى شهادات البيانات." }
+        ],
+        alibaba: [
+          { name: "Alibaba Cloud ACA – Big Data Engineer", level: "Associate", cost: "السعر على صفحة Alibaba", link: "https://www.alibabacloud.com/en/certification", note: "نسخة 2026 صدرت في مايو 2026، مفيدة لو السوق آسيوي." }
+        ]
+      },
       trainings: [
-        { title: "Web Security Academy", provider: "PortSwigger", level: "مبتدئ → متقدم", cost: "مجاني بالكامل", link: "https://portswigger.net/web-security", note: "أحسن محتوى web security مجاني موجود." },
-        { title: "Web Application Pentesting وJr Penetration Tester", provider: "TryHackMe", level: "مبتدئ → متوسط", cost: "Premium 16.99$/شهر", link: "https://tryhackme.com/paths", note: "غرف عملية بتقييم ومسارات مرتبة." },
-        { title: "PEN-200 (PWK)", provider: "OffSec", level: "متقدم", cost: "من 1,699 USD", link: "https://www.offsec.com/courses/pen-200/", note: "الكورس اللي بيجهزك للـOSCP." }
+        { title: "Data Engineering على AWS", provider: "KodeKloud / Coursera", cost: "من 15$/شهر · Coursera Plus 199$/سنة", link: "https://kodekloud.com/", note: "labs على Glue وRedshift." },
+        { title: "BigQuery وDataflow labs", provider: "Google Cloud Skills Boost", cost: "الاشتراك على صفحة Google", link: "https://www.cloudskillsboost.google/", note: "مختبرات رسمية من Google." }
       ]
     },
     {
-      id: "data",
-      name: "بيانات الكلاود",
-      en: "Cloud Data",
-      hue: "#7ce0a3",
-      tagline: "تبني pipelines ومستودعات بيانات على السحابة، وتخلي البيانات قابلة للاستخدام.",
-      demand: [
-        "SQL قوي (ده الأساس)",
-        "Python ومعالجة بيانات",
-        "مستودعات وlakehouse (Redshift، BigQuery، Snowflake)",
-        "pipelines وETL/ELT",
-        "جودة البيانات والتكلفة"
-      ],
-      certs: [
-        { name: "AWS Certified Data Engineer – Associate", provider: "AWS", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-data-engineer-associate/", note: "شهادة AWS الأساسية لهندسة البيانات." },
-        { name: "Google Professional Data Engineer", provider: "Google Cloud", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification/data-engineer", note: "BigQuery وpipelines على GCP." },
-        { name: "AWS Certified Machine Learning Engineer – Associate", provider: "AWS", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/", note: "لو البيانات بتتجه ناحية ML." }
-      ],
+      id: "devops", name: "Cloud DevOps", en: "Cloud DevOps", hue: "#6fe3a0",
+      tagline: "تنشر بسرعة وبأمان: أتمتة، مراقبة، وبنية تحتية ككود.",
+      demand: ["IaC (Terraform/CDK)", "CI/CD وأتمتة الإصدارات", "Kubernetes وإدارة الحاويات", "مراقبة وSLO", "إدارة الحوادث"],
+      ladder: {
+        aws: [
+          { name: "AWS Certified DevOps Engineer – Professional", code: "DOP-C02", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-devops-engineer-professional/", note: "أعلى شهادة DevOps في AWS." },
+          { name: "AWS Certified SysOps Administrator – Associate", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/", note: "تشغيل ومراقبة يومية قبل الـProfessional." }
+        ],
+        azure: [
+          { name: "Microsoft Certified: DevOps Engineer Expert", code: "AZ-400", level: "Expert", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/", note: "Azure DevOps وGitHub Actions." },
+          { name: "Microsoft Certified: Azure Administrator Associate", code: "AZ-104", level: "Associate", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/", note: "الأساس الإداري." }
+        ],
+        gcp: [
+          { name: "Google Professional Cloud DevOps Engineer", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification", note: "SRE وCI/CD على GCP." }
+        ],
+        vendor: [
+          { name: "Certified Kubernetes Administrator (CKA)", provider: "CNCF", level: "Hands-on", cost: "445 USD", link: "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/", note: "الامتحان العملي الأشهر للكونتينرات." }
+        ]
+      },
       trainings: [
-        { title: "Data Engineering وSQL وPython", provider: "Coursera", level: "مبتدئ → متوسط", cost: "المساعدة المالية متاحة", link: "https://www.coursera.org/browse/information-technology/cloud-computing", note: "أساسيات قوية قبل الشهادات." },
-        { title: "AWS Skill Builder — Data labs", provider: "AWS Skill Builder", level: "متوسط", cost: "مجاني · 29$/شهر", link: "https://skillbuilder.aws/", note: "Glue وAthena وRedshift عملي." },
-        { title: "Google Skills — Data وBigQuery", provider: "Google Skills", level: "مختلف", cost: "فيه محتوى مجاني + اشتراك", link: "https://skills.google/", note: "معامل BigQuery تعليمية." }
+        { title: "DevOps وKubernetes", provider: "KodeKloud", cost: "من 15$/شهر", link: "https://kodekloud.com/", note: "مختبرات تفاعلية على Kubernetes وTerraform." },
+        { title: "AWS Skill Builder — DevOps", provider: "AWS Skill Builder", cost: "مجاني · 29$/شهر", link: "https://skillbuilder.aws/", note: "Labs رسمية." }
+      ]
+    },
+    {
+      id: "dataeng", name: "هندسة البيانات", en: "Data Engineering", hue: "#58c8f0",
+      tagline: "تبني الأنابيب اللي بتنقل البيانات من المصدر للموديل والتقرير.",
+      demand: ["pipelines موثوقة ومجدولة", "نمذجة بيانات (dimensional)", "streaming وbatch", "جودة البيانات والاختبارات", "تكلفة التخزين والحوسبة"],
+      ladder: {
+        aws: [
+          { name: "AWS Certified Data Engineer – Associate", code: "DEA-C01", level: "Associate", cost: "150 USD", link: "https://aws.amazon.com/certification/certified-data-engineer-associate/", note: "Glue وAthena وRedshift." }
+        ],
+        azure: [
+          { name: "Microsoft Certified: Azure Data Engineer Associate", code: "DP-203", level: "Associate", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/azure-data-engineer/", note: "Fabric وSynapse." }
+        ],
+        gcp: [
+          { name: "Google Professional Data Engineer", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification/data-engineer", note: "BigQuery هو محور الامتحان." }
+        ],
+        ibm: [
+          { name: "IBM Data Engineering credentials", level: "متعدد", cost: "التفاصيل على صفحة IBM", link: "https://www.ibm.com/training/credentials", note: "badges وشهادات في data engineering." }
+        ]
+      },
+      trainings: [
+        { title: "Data Engineering Zoomcamp", provider: "DataTalksClub", cost: "مجاني", link: "https://github.com/DataTalksClub/data-engineering-zoomcamp", note: "أقوى كورس مجاني عملي في المجال." },
+        { title: "BigQuery labs", provider: "Google Cloud Skills Boost", cost: "الاشتراك على صفحة Google", link: "https://www.cloudskillsboost.google/", note: "مختبرات رسمية." }
+      ]
+    },
+    {
+      id: "platform", name: "هندسة المنصات", en: "Platform Engineering", hue: "#b8b8ff",
+      tagline: "تبني منصة داخلية تخلي الفرق تنشر لوحدها من غير ما تعطّل بعض.",
+      demand: ["منصة داخلية (IDP) وقوالب", "Kubernetes وGitOps", "IaC وسياسات (OPA)", "SLO ومراقبة", "تجربة المطوّر (developer experience)"],
+      ladder: {
+        aws: [
+          { name: "AWS Certified Solutions Architect – Professional", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-solutions-architect-professional/", note: "تصميم المنصة لازم يفهم المعمارية كلها." },
+          { name: "AWS Certified DevOps Engineer – Professional", code: "DOP-C02", level: "Professional", cost: "300 USD", link: "https://aws.amazon.com/certification/certified-devops-engineer-professional/", note: "الأتمتة هي قلب المنصة." }
+        ],
+        azure: [
+          { name: "Microsoft Certified: DevOps Engineer Expert", code: "AZ-400", level: "Expert", cost: "165 USD", link: "https://learn.microsoft.com/en-us/credentials/certifications/", note: "يشمل GitHub Advanced Security وGitOps." }
+        ],
+        gcp: [
+          { name: "Google Professional Cloud DevOps Engineer", level: "Professional", cost: "200 USD", link: "https://cloud.google.com/learn/certification", note: "SRE هو الأساس النظري للمنصات." }
+        ],
+        vendor: [
+          { name: "CKA + CKAD", provider: "CNCF", level: "Hands-on", cost: "445 USD لكل امتحان", link: "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/", note: "المنصات الحديثة كلها حول Kubernetes." }
+        ]
+      },
+      trainings: [
+        { title: "Kubernetes وGitOps", provider: "KodeKloud", cost: "من 15$/شهر", link: "https://kodekloud.com/", note: "ArgoCD وHelm labs." },
+        { title: "Platform Engineering مسار", provider: "Coursera / TryHackMe", cost: "Coursera Plus 199$/سنة", link: "https://www.coursera.org/courseraplus", note: "محتوى متجدد بسرعة." }
       ]
     }
   ],
   vouchers: [
-    {
-      id: "aws-pass-benefit",
-      name: "AWS Exam Pass Benefit",
-      provider: "AWS",
-      status: "open",
-      saving: "خصم 50% على أي امتحان AWS بعد أول شهادة",
-      who: ["أي حد نجح في امتحان AWS واحد على الأقل"],
-      deadline: null,
-      link: "https://aws.amazon.com/certification/benefits/",
-      note: "الخصم بيتطبق على أي امتحان تاني أو على التجديد — مش على أول امتحان. ده أرخص طريق لشهادة تانية."
-    },
-    {
-      id: "aws-student-rewards",
-      name: "AWS Student Rewards",
-      provider: "AWS Builder Center",
-      status: "open",
-      saving: "فاوتشر 100$ لشهادة Foundational + كريدت AWS",
-      who: ["طالب 18 سنة أو أكثر", "مسجل في جامعة أو معهد معتمد", "التحقق من الحالة الطلابية عبر SheerID"],
-      deadline: null,
-      link: "https://builder.aws.com/student-rewards",
-      note: "7 badges = 10$ كريدت · 14 badge = 20$ كريدت · 21 badge = فاوتشر 100$. وأول مكافأة سنة Skill Builder كاملة بعد ما تكمل البروفايل."
-    },
-    {
-      id: "aws-etc",
-      name: "AWS ETC — فاوتشر الأعضاء",
-      provider: "AWS",
-      status: "closing",
-      saving: "امتحان AWS مجاني بالكامل",
-      who: ["أعضاء Emerging Talent Community اللي كانوا نشطين قبل إغلاقه في 9 ديسمبر 2026"],
-      deadline: "31 ديسمبر 2026 · 12:00 UTC",
-      link: "https://builder.aws.com/content/3KxsYBu5j0UNRrIFYX9ljwVc28S/aws-emerging-talent-community-is-retiring-on-9-december-2026-what-learners-need-to-know",
-      note: "واحد لكل عضو، ومش مضمون. الرد من Pearson VUE بيوصل بحلول 15 يناير 2027. لو إنت عضو قديم وطلبت، خلّي عينك على الإيميل."
-    },
-    {
-      id: "manara-exam-seat",
-      name: "Manara — مقعد امتحان AWS",
-      provider: "Manara",
-      status: "open",
-      saving: "مقعد امتحان AWS مجاني بعد إكمال المسار",
-      who: [
-        "مسجل في مسار AWS 1 أو 2 أو 3 على Manara",
-        "4 mock exams بدرجة 80%+ في اثنين منهم",
-        "إنهاء الكورس المطلوب + 100% في Reward & Exam quiz",
-        "كله في خلال 6 أسابيع من بداية الجلسة",
-        "تسليم استبيان المكافأة (Request Rewards)"
-      ],
-      deadline: "خلال 6 أسابيع من بداية الجلسة",
-      link: "https://support.manara.tech/knowledge/referral-program-eligibility-requirements-for-the-exam-seat",
-      note: "أوضح طريق لامتحان مجاني لو إنت في مصر والشرق الأوسط. الشروط صارمة في الميعاد — 6 أسابيع من أول جلسة."
-    },
-    {
-      id: "aws-beta",
-      name: "AWS Beta Exams",
-      provider: "AWS",
-      status: "open",
-      saving: "سعر أقل من الامتحان العادي",
-      who: ["أي حد، أول ما امتحان بيتا يتفتح للتسجيل"],
-      deadline: null,
-      link: "https://aws.amazon.com/certification/policies/before-testing/",
-      note: "الامتحان البيتا متاح 1–3 شهور بس، ومرة واحدة للفرد. النتيجة بتطلع في 5 أيام عمل، والشهادة صلاحيتها 3 سنين زي العادي."
-    },
-    {
-      id: "tryhackme-cert",
-      name: "TryHackMe — خصم الشهادات",
-      provider: "TryHackMe",
-      status: "open",
-      saving: "خصم 30% على شهادات TryHackMe",
-      who: ["أي حد مشترك Premium"],
-      deadline: "خلال 3 شهور من الشراء",
-      link: "https://tryhackme.com/pricing",
-      note: "Premium بـ16.99$/شهر أو 7.35$/شهر لو دفعت سنوي. ملاحظة: TryHackMe وقفت بيع vouchers الاشتراك."
-    },
-    {
-      id: "coursera-aid",
-      name: "Coursera Financial Aid",
-      provider: "Coursera",
-      status: "open",
-      saving: "الكورس مجانًا بالكامل",
-      who: ["أي متعلم محتاج — بتقدم طلب وبتتحول للمراجعة"],
-      deadline: null,
-      link: "https://www.coursera.support/s/article/learner-000001455",
-      note: "بتقدم على الكورس نفسه (مش Coursera Plus)، وبتستنى الموافقة. طريقة معروفة إنها بتنجح مع الطلبة."
-    }
+    { id: "aws-exam-pass", name: "AWS Exam Pass Benefit", provider: "aws", saves: "خصم 50% على أي امتحان AWS بعد أول شهادة", eligible: "أي حد نجح في امتحان AWS واحد أو جدّد شهادة", deadline: null, status: "open", link: "https://aws.amazon.com/certification/benefits/", verified: "2026-12-23", note: "بيوصل تلقائيًا في حسابك بعد النجاح، صلاحيته 3 سنين." },
+    { id: "aws-student", name: "AWS Student Rewards", provider: "aws", saves: "فاوتشر 100$ + 20$ كريدت + badges", eligible: "طالب 18 سنة أو أكبر، مسجل في جامعة أو معهد، الحالة الدراسية متحققة", deadline: null, status: "open", link: "https://builder.aws.com/student-rewards", verified: "2026-12-23", note: "7 badges = 10$ كريدت، 14 = 20$، 21 = فاوتشر 100$ للامتحان التأسيسي." },
+    { id: "aws-etc", name: "AWS Emerging Talent Community", provider: "aws", saves: "فاوتشر امتحان مجاني لأعضاء ETC", eligible: "أعضاء ETC المسجلين قبل 9 ديسمبر 2026", deadline: "2026-12-31T12:00:00Z", status: "closing", link: "https://builder.aws.com/content/3KxsYBu5j0UNRrIFYX9ljwVc28S/aws-emerging-talent-community-is-retiring-on-9-december-2026-what-learners-need-to-know", verified: "2026-12-23", note: "البرنامج اتقفل 9 ديسمبر 2026. طلب الفاوتشر المجاني لازم يوصل قبل 12:00 UTC يوم 31 ديسمبر، وPearson بترد لحد 15 يناير 2027. المصدر مقال AWS Builder Center وإحنا معلمين إن الصفحة الرسمية للطلب مش متاحة." },
+    { id: "manara-seat", name: "Manara exam seat (AWS1/AWS2)", provider: "vendor", saves: "سيت امتحان AWS مدفوع بالكامل", eligible: "شروط Manara: 4 محاكيات، 80% في اتنين، كورس 11، كويز Reward & Exam 100%، خلال 6 أسابيع", deadline: null, status: "open", link: "https://support.manara.tech/knowledge/referral-program-eligibility-requirements-for-the-exam-seat", verified: "2026-12-23", note: "AWS2 بيحتاج شروط أعلى، والشروط على صفحة Manara." },
+    { id: "oracle-free", name: "Oracle OCI Foundations مجانًا", provider: "oracle", saves: "امتحان الأساس مجاني بالكامل + التدريب", eligible: "أي حد يعمل حساب Oracle University", deadline: null, status: "open", link: "https://blogs.oracle.com/oracleuniversity/what-does-it-cost-to-get-oracle-certified", verified: "2026-12-23", note: "ثلاث شهادات أساس مجانية، وباقي الشهادات 245 دولار والتدريب مجاني." },
+    { id: "ms-learn", name: "Microsoft Learn (تدريب مجاني)", provider: "azure", saves: "تدريب كامل مجاني لكل مسارات Azure", eligible: "أي حد بحساب Microsoft", deadline: null, status: "open", link: "https://learn.microsoft.com/en-us/training/", verified: "2026-12-23", note: "التدريب مجاني، الامتحان مدفوع (165$ للـAssociate/Expert، 99$ للـFundamentals)." },
+    { id: "gcp-skills", name: "Google Cloud Skills Boost", provider: "gcp", saves: "مختبرات ومسارات رسمية + كريدت تجريبي", eligible: "أي حد بحساب Google", deadline: null, status: "open", link: "https://www.cloudskillsboost.google/", verified: "2026-12-23", note: "فيه مسارات مجانية ومختبرات مدفوعة، والاشتراك الشهري بيدي كل حاجة." },
+    { id: "coursera-plus", name: "Coursera Plus", provider: "vendor", saves: "كل الكتالوج بسعر واحد (199$ بدل 399$)", eligible: "أي حد، والعرض بيظهر وقت التسجيل", deadline: null, status: "open", link: "https://www.coursera.org/courseraplus", verified: "2026-12-23", note: "في كمان Financial Aid مجاني لكل كورس على حدة." }
   ]
 };
