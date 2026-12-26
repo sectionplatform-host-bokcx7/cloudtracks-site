@@ -548,3 +548,190 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .rinc{font-size:9.5px;padding:2px 6px;border-radius:5px;background:color-mix(in srgb,var(--ok) 16%,transparent);
   color:var(--ok);margin-inline-start:2px;white-space:nowrap}
 .rinc-i{font-style:normal;color:var(--ok);font-size:10px;margin-inline-start:6px;white-space:nowrap}
+
+/* ---------- the map: one line from prerequisites to career ---------- */
+.map{position:relative;padding-inline-start:30px;margin-top:16px}
+.mapline{position:absolute;inset-inline-start:9px;top:8px;bottom:8px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--signal) 60%,transparent),var(--line2));
+  transform:scaleY(var(--fill,0));transform-origin:top;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.mapgroup{position:relative;margin:24px 0 10px}
+.mapgroup:first-child{margin-top:2px}
+.mapgroup .mapdot{inset-inline-start:-27px;top:5px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--line2)}
+.mapgroup--career .mapdot{border-color:var(--signal);box-shadow:0 0 0 4px color-mix(in srgb,var(--signal) 14%,transparent)}
+.mg-label{display:grid;gap:3px}
+.mg-label b{font-size:15px;letter-spacing:-.01em}
+.mg-label span{font-size:11.5px;color:var(--muted);line-height:1.55}
+.mapnode{position:relative;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;
+  padding:12px 13px;margin:0 0 9px;border-radius:14px;border:1px solid var(--line);text-decoration:none;color:inherit;
+  background:linear-gradient(160deg,var(--panel2),var(--panel) 70%);box-shadow:0 2px 0 #090d11}
+.mapnode .mapdot{inset-inline-start:-26px;top:16px;width:10px;height:10px;border-radius:50%;
+  background:var(--hue);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--hue) 13%,transparent)}
+.mapnode--prep{padding:9px 12px}
+.mn-body{display:grid;gap:5px;min-width:0}
+.mn-top{display:grid;gap:1px}
+.mn-top b{font-size:14.5px;line-height:1.35}
+.mn-top i{font-style:normal;font-size:9.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.mapnode--prep .mn-top b{font-size:13.5px}
+.mn-sub{font-size:11.5px;color:var(--muted);line-height:1.55}
+.mn-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}
+.mn-seg{display:flex;gap:2px}
+.mn-seg i{width:9px;height:3px;border-radius:2px;background:var(--line2);transition:background .25s ease}
+.mn-seg i.on{background:var(--hue)}
+.mn-pct{font-variant-numeric:tabular-nums}
+.mn-next{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:11em}
+.mn-motif{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;color:var(--hue);
+  background:color-mix(in srgb,var(--hue) 12%,transparent)}
+.mn-motif svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;opacity:.9}
+.mapnode--prep .mn-motif{width:26px;height:26px}
+.startcard{position:relative;display:grid;gap:3px;padding:14px 15px 14px 42px;margin:16px 0 4px;border-radius:16px;
+  text-decoration:none;color:inherit;border:1px solid color-mix(in srgb,var(--signal) 34%,var(--line));
+  background:linear-gradient(150deg,color-mix(in srgb,var(--signal) 12%,var(--panel2)),var(--panel))}
+.startk{font:700 9.5px/1 ui-monospace,monospace;letter-spacing:.16em;color:var(--signal);text-transform:uppercase}
+.startcard b{font-size:16px}
+.starts{font-size:12px;color:var(--ink2);line-height:1.55}
+.startgo{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);font-size:17px;color:var(--signal)}
+
+/* ---------- the free route: a connected path of steps ---------- */
+.routesec{margin-top:18px}
+.path{position:relative;padding-inline-start:34px;margin-top:4px}
+.pline{position:absolute;inset-inline-start:13px;top:10px;bottom:10px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--hue) 75%,transparent) var(--fill,0%),var(--line2) var(--fill,0%))}
+.pdot{position:absolute;inset-inline-start:9px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--hue);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--hue) 16%,transparent);transition:top .5s ease}
+.pstep{position:relative;margin-bottom:12px;padding:12px 13px;border-radius:14px;border:1px solid var(--line);
+  background:linear-gradient(160deg,var(--panel2),var(--panel) 70%);box-shadow:0 2px 0 #090d11}
+.pstep .pnum{position:absolute;inset-inline-start:-34px;top:11px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;font:700 11px/1 ui-monospace,monospace;background:var(--panel);
+  border:1px solid var(--line2);color:var(--ink2)}
+.pstep.done .pnum{background:var(--ok);border-color:var(--ok);color:#04120b}
+.pstep h4{margin:6px 0 0;font-size:14.5px;line-height:1.45}
+.pstep p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
+.pmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px}
+.pkind{font:700 9.5px/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--ink2);padding:3px 7px;
+  border-radius:5px;background:rgba(255,255,255,.06);text-transform:uppercase}
+.plen{color:var(--muted)}
+.pfoot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.pfoot .go{margin-inline-start:0;font-size:11.5px;color:var(--hue)}
+.pfoot button{margin-inline-start:auto;font-size:11.5px;padding:7px 11px;border-radius:9px;border:1px solid var(--line2);
+  background:var(--panel);color:var(--ink2)}
+.costfree{font-size:10.5px;font-weight:600;color:var(--ok);padding:3px 7px;border-radius:6px;
+  background:color-mix(in srgb,var(--ok) 15%,transparent);white-space:nowrap}
+.costpaid{font-size:11px;color:var(--muted);padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.05);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.mapline,.pdot,.mn-seg i{transition:none}}
+
+/* ---------- map v2: stations on one line ---------- */
+.map{position:relative;margin-top:18px;padding-inline-start:36px}
+.mapline{position:absolute;inset-inline-start:10px;top:10px;bottom:14px;width:2px;border-radius:2px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--signal) 65%,transparent),var(--line2));
+  transform:scaleY(var(--fill,0));transform-origin:top}
+.mapgroup{position:relative;margin:26px 0 12px}
+.mapgroup:first-child{margin-top:0}
+.mapdot{position:absolute;display:block;inset-inline-start:-32px;top:4px;width:12px;height:12px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--line2);box-sizing:border-box}
+.mapgroup--career .mapdot{border-color:var(--signal);box-shadow:0 0 0 4px color-mix(in srgb,var(--signal) 15%,transparent)}
+.mg-label{display:grid;gap:3px}
+.mg-label b{display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:-.01em}
+.mg-label b em{font-style:normal;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;
+  color:var(--muted);border:1px solid var(--line2);letter-spacing:.04em}
+.mg-label span{font-size:11.5px;color:var(--muted);line-height:1.55;max-width:26em}
+.mapnode{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:11px;
+  padding:11px 13px;margin:0 0 8px;border-radius:14px;border:1px solid var(--line);text-decoration:none;color:inherit;
+  background:linear-gradient(150deg,var(--panel2),var(--panel) 75%);box-shadow:0 2px 0 #090d11;
+  transition:transform .16s ease,border-color .16s ease}
+.mapnode:active{transform:scale(.994)}
+.mapnode .mapdot{inset-inline-start:-30px;top:50%;margin-top:-6px;width:11px;height:11px;border:0;
+  background:var(--hue);box-shadow:0 0 0 4px color-mix(in srgb,var(--hue) 13%,transparent)}
+.mapnode--prep{padding:9px 12px;border-color:var(--line)}
+.mn-motif{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;color:var(--hue);
+  background:color-mix(in srgb,var(--hue) 12%,transparent)}
+.mn-motif svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;opacity:.92}
+.mapnode--prep .mn-motif{width:27px;height:27px}
+.mapnode--prep .mn-motif svg{width:18px;height:18px}
+.mn-body{display:grid;gap:6px;min-width:0}
+.mn-top{display:grid;gap:1px}
+.mn-top b{font-size:14.5px;line-height:1.3}
+.mn-top i{font-style:normal;font-size:9px;letter-spacing:.13em;color:var(--muted);text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapnode--prep .mn-top b{font-size:13.5px}
+.mn-meta{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--muted)}
+.mn-seg{display:flex;gap:2px}
+.mn-seg i{width:10px;height:3px;border-radius:2px;background:var(--line2)}
+.mn-seg i.on{background:var(--hue)}
+.mn-pct{font-variant-numeric:tabular-nums}
+.mn-arrow{font-size:15px;color:var(--muted);opacity:.7}
+.mapnode--career .mn-arrow{color:var(--hue);opacity:.9}
+
+/* ---------- route path v2 ---------- */
+.pstep.now{border-color:color-mix(in srgb,var(--hue) 45%,var(--line));
+  background:linear-gradient(150deg,color-mix(in srgb,var(--hue) 9%,var(--panel2)),var(--panel) 75%)}
+.pnow{position:absolute;top:-9px;inset-inline-end:12px;font:700 9px/1 ui-monospace,monospace;letter-spacing:.12em;
+  color:#08120a;background:var(--hue);padding:4px 8px;border-radius:999px}
+.pstep.now .pnum{border-color:var(--hue);color:var(--hue);animation:pnum-pulse 2.4s ease-in-out infinite}
+@keyframes pnum-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hue) 35%,transparent)}
+  50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--hue) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.pstep.now .pnum{animation:none}}
+
+/* alignment fixes on the map rows */
+.mn-top i{text-align:right}
+.mn-meta{direction:rtl;justify-content:flex-start;text-align:right;width:100%}
+.mapnode--prep .mn-arrow{display:none}
+.mapnode--career{border-inline-start:3px solid color-mix(in srgb,var(--hue) 70%,transparent)}
+.mapnode--career .mn-top b{font-size:15px}
+
+/* ---------- cost, vouchers, free-route links ---------- */
+.costline{margin-top:9px;font-size:11.5px;line-height:1.6;color:var(--muted);padding:8px 10px;border-radius:9px;
+  background:rgba(255,255,255,.04);border-inline-start:2px solid var(--line2)}
+.costline.free{color:#d9f8e6;background:color-mix(in srgb,var(--ok) 11%,transparent);border-inline-start-color:var(--ok)}
+.freelink{display:block;width:100%;text-align:start;margin-top:8px;font-size:11.5px;line-height:1.55;
+  color:var(--ink2);background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
+.freelink b{color:var(--hue);font-weight:600}
+.vouch{margin-top:9px;border-top:1px dashed var(--line2);padding-top:9px}
+.vouch summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);min-height:26px}
+.vouch summary::-webkit-details-marker{display:none}
+.vouch summary:after{content:"";margin-inline-start:auto;width:7px;height:7px;
+  border-inline-end:1.6px solid var(--muted);border-block-end:1.6px solid var(--muted);transform:rotate(45deg);transition:transform .18s ease}
+.vouch[open] summary:after{transform:rotate(-135deg)}
+.rnum.v{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.vouch ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:0}
+.vouch li{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line)}
+.vouch li:first-child{border-top:0;padding-top:4px}
+.vouch a,.vouch .rtitle{font-size:12.5px;line-height:1.5;text-decoration:none;color:var(--ok)}
+.vouch .rtitle{color:var(--ink)}
+.vouch .rmeta{font-size:11px;color:var(--muted);line-height:1.6}
+@media (prefers-reduced-motion:reduce){.vouch summary:after{transition:none}}
+
+/* ---------- lane paths ---------- */
+.lpath{display:grid;gap:6px;margin:10px 0 12px}
+.lstep{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;padding:9px 11px;
+  border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.lstep h5{margin:0;font-size:12.5px;line-height:1.4}
+.lstep .lnum{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+  font:700 10px/1 ui-monospace,monospace;background:var(--panel);border:1px solid var(--line2);color:var(--muted)}
+.lstep.done .lnum{background:var(--ok);border-color:var(--ok);color:#04120b}
+.lstep button{font-size:10.5px;padding:5px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink2)}
+
+/* top bar must be opaque: the hero scrolls under it */
+.top{background:var(--bg)}
+/* hero route strip: where you are on the path, at a glance */
+.th-strip{display:flex;align-items:center;gap:8px;margin-top:14px;position:relative;z-index:1}
+.th-strip .sdots{display:flex;gap:4px;flex:0 0 auto}
+.th-strip .sdots i{width:12px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}
+.th-strip .sdots i.on{background:var(--page-accent)}
+.th-strip .slabel{font-size:11px;color:#d8e3d8;letter-spacing:.01em}
+
+/* hero stats + strip fit at 390 */
+.th .stats{display:flex;flex-wrap:wrap;gap:8px}
+.th .stat{flex:0 1 auto;min-width:0}
+.th .stat b{font-size:22px}
+.th .stat span{font-size:11px;white-space:nowrap}
+.th-strip{display:grid;gap:6px;margin-top:12px}
+.th-strip .sdots{display:flex;gap:4px}
+.th-strip .slabel{font-size:10.5px;color:#cfdccf;letter-spacing:.02em}
+
+.th .stats{gap:7px}
+.th .stat{padding:7px 11px}
+.th .stat b{font-size:19px;line-height:1}
+.th .stat span{font-size:10.5px}
+.th-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
+.th-strip .slabel{font-size:10.5px}
