@@ -589,6 +589,7 @@
             level: x.level || '',
             length: x.length || x.duration || '',
             cost: x.cost || '',
+            resources: Array.isArray(x.resources) ? x.resources : [],
             meta: [x.level, x.length].filter(Boolean).join(' · ')
           });
         }).filter(s => s.title);
@@ -765,6 +766,26 @@
       `<a role="tab" href="#/track/${esc(t.id)}/${k}" aria-selected="${sec === k}">${label}${n ? `<b>${n}</b>` : ''}</a>`).join('')}</div>`;
   }
 
+  const RES_KIND = { course: 'كورس', lab: 'معمل', path: 'مسار', video: 'فيديو', docs: 'توثيق', book: 'كتاب' };
+  function stepResList(s) {
+    return (Array.isArray(s.resources) ? s.resources : []).filter(r => r && (r.name || r.link));
+  }
+  function stepResources(s) {
+    const rs = stepResList(s);
+    if (!rs.length) return '';
+    return `<ul class="sres">${rs.map(r => {
+      const name = r.name || r.link;
+      const meta = [r.provider, r.kind ? (RES_KIND[r.kind] || r.kind) : '', r.length].filter(Boolean);
+      const cost = r.included ? '<span class="rinc">مشمول</span>'
+        : (r.cost === 0 ? '<span class="rfree">مجاني</span>'
+        : (typeof r.cost === 'number' ? `<span class="rcost">$${r.cost}</span>` : ''));
+      return `<li>
+        ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(name)} <span aria-hidden="true">↗</span></a>` : `<span class="sname">${esc(name)}</span>`}
+        ${meta.length ? `<span class="rmeta2">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</span>` : ''}
+        ${cost}</li>`;
+    }).join('')}</ul>`;
+  }
+
   function routeSection(t, steps) {
     const pr = routeProgress(t, steps);
     return `<section class="sec routesec" data-route>
@@ -784,7 +805,8 @@
               <div class="pmeta">${s.provider ? `<span class="pkind">${esc(s.provider)}</span>` : ''}${s.included ? '<span class="rinc">مشمول في اشتراكك</span>' : ''}${s.meta ? `<span class="plen">${esc(s.meta)}</span>` : ''}</div>
               <h4>${esc(s.title)}</h4>
               ${s.note ? `<p>${esc(s.note)}</p>` : ''}
-              <div class="pfoot">${s.url ? `<a class="go" href="${esc(s.url)}" target="_blank" rel="noopener">افتح الخطوة ↗</a>` : ''}
+              ${stepResources(s)}
+              <div class="pfoot">${(!stepResList(s).length && s.url) ? `<a class="go" href="${esc(s.url)}" target="_blank" rel="noopener">افتح الخطوة ↗</a>` : ''}
                 <button data-act="done" data-key="${esc(key)}" data-on="${done ? 1 : 0}">${done ? 'خلصتها ✓' : 'خلصتها'}</button></div>
             </div></div>`;
         }).join('')}
