@@ -35,6 +35,34 @@ window.JOBS = {
       note: "استضافة وإدارة أنظمة على Azure لعملاء الشركة."
     },
     {
+      id: "a1softech-junior-devops",
+      group: "egypt",
+      title: "Junior DevOps Engineer",
+      company: "a1softech",
+      place: "القاهرة",
+      mode: "onsite",
+      level: "Junior · 0–2 سنوات",
+      minYears: 0,
+      posted: "2026-12-26",
+      source: "founditgulf",
+      link: "https://www.founditgulf.com/job/junior-devops-engineer-a1softech-egypt-70444801",
+      note: "أقرب إعلان لمستواه على الصفحة: Docker وKubernetes وCI/CD وأساسيات كلاود، وخبرة 0–2 سنة."
+    },
+    {
+      id: "t63-cloud",
+      group: "egypt",
+      title: "Cloud Engineer",
+      company: "T63 (Talent 360)",
+      place: "المعادي — القاهرة، من المكتب",
+      mode: "onsite",
+      level: "Mid · 3–5 سنوات",
+      minYears: 3,
+      posted: "2026-12-23",
+      source: "Workable",
+      link: "https://apply.workable.com/j/B1C074D1D6",
+      note: "Azure وOracle Cloud (OCI): ترحيل أنظمة وقواعد بيانات أوراكل، تأمينها ومراقبتها وتكلفتها."
+    },
+    {
       id: "zaintech-cloudnet",
       group: "egypt",
       title: "Cloud Network & Security Onboarding Engineer",
@@ -72,19 +100,6 @@ window.JOBS = {
       source: "Alion",
       link: "https://alion.io/job/vertex-technologies-middle-azure-cloud-engineer",
       note: "أقرب وظيفة هنا لمستوى junior: Azure وPowerShell وخبرة سنتين."
-    },
-    {
-      id: "softwareone-cloud",
-      group: "egypt",
-      title: "Senior Cloud Engineer",
-      company: "SoftwareOne",
-      place: "القاهرة",
-      mode: "onsite",
-      level: "Senior",
-      posted: "2026-12-16",
-      source: "Jobstore",
-      link: "https://www.jobstore.com/eg/job/l43444362/senior-cloud-engineer-job",
-      note: "هندسة كلاود لعملاء، والراتب معلن على الصفحة."
     },
 
     /* ---------- ريموت ---------- */
