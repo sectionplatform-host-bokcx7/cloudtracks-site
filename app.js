@@ -31,6 +31,8 @@
     ...tr, track: t.id, trackName: t.name, key: t.id + '|t|' + tr.title
   })));
   const vouchers = D.vouchers.map(v => ({ ...v, providerName: P[v.provider] ? P[v.provider].name : v.provider, key: 'v|' + v.id }));
+  const J = window.JOBS || { items: [] };
+  const jobs = (J.items || []).map(j => ({ ...j, key: 'j|' + j.id }));
 
   /* ---------- helpers ---------- */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -88,6 +90,7 @@
         <div class="stat"><b>${totalCerts}</b><span>شهادة</span></div>
         <div class="stat"><b>${totalTrain}</b><span>تدريب</span></div>
         <div class="stat"><b>${vouchers.length}</b><span>فاوتشر</span></div>
+        <div class="stat"><b>${jobs.length}</b><span>وظيفة</span></div>
         <div class="stat"><b>${Object.values(prog).filter(r => r.status === 'done').length}</b><span>خلصتها</span></div>
       </div>
       <div class="stamp">آخر تحديث للبيانات <b>${esc(D.updatedLabel || D.updated)}</b> · كل سعر متأكد من الصفحة الرسمية</div>
@@ -100,7 +103,11 @@
         <div class="meta"><span>${esc(P[x.provider] ? P[x.provider].name : '')}</span></div></a>`).join('')}</div></section>` : ''}
 
     <section class="sec"><div class="sechead"><h2>المسارات</h2><a href="#/tracks">الكل</a></div>
-      <div class="tracks">${D.tracks.slice(0, 5).map(t => trackCard(t)).join('')}</div></section>
+      <div class="trackrail">${D.tracks.map(t => trackCard(t)).join('')}</div></section>
+
+    <section class="sec"><div class="sechead"><h2>وظائف نزلت حديثًا</h2><a href="#/jobs">الكل</a></div>
+      <div class="jlist">${jobs.slice(0, 3).map(j => jobCard(j)).join('') || '<div class="empty">مفيش وظائف متحققة دلوقتي.</div>'}</div>
+      <p class="jn">${esc(J.note || '')}</p></section>
 
     <section class="sec"><div class="sechead"><h2>فاوتشرز مفتوحة</h2><a href="#/vouchers">الكل</a></div>
       ${vouchers.filter(v => v.status !== 'closed').slice(0, 3).map(v => voucherCard(v)).join('')}</section>
@@ -135,10 +142,9 @@
     </div>`;
   }
 
-  function tracksIndex() {
-    return topBar() + `<section class="hero" style="padding-top:8px"><span class="kicker"><i></i> المسارات</span>
-      <h1 style="font-size:26px">${D.tracks.length} مسار، سلم شهادات لكل مزود</h1></section>
-      <div class="tracks">${D.tracks.map(t => trackCard(t)).join('')}</div>`;
+  function trackTabs(activeId) {
+    return `<div class="ttabs" role="tablist" aria-label="المسارات">${D.tracks.map(t =>
+      `<a role="tab" href="#/track/${t.id}" aria-selected="${t.id === activeId}" style="--hue:${t.hue}">${esc(t.name)}</a>`).join('')}</div>`;
   }
 
   function trackPage(id, providerSel) {
@@ -148,9 +154,8 @@
     const pid = providerSel && t.ladder[providerSel] ? providerSel : provs[0];
     const list = (t.ladder[pid] || []);
     const pr = trackProgress(t);
-    return topBar() + `<section class="hero" style="--hue:${t.hue};padding-top:6px">
-        <a href="#/tracks" style="font-size:12px;color:var(--muted)">← كل المسارات</a>
-        <span class="kicker" style="margin-top:12px"><i></i> ${esc(t.en)}</span>
+    return topBar() + trackTabs(t.id) + `<section class="hero" style="--hue:${t.hue};padding-top:10px">
+        <span class="kicker"><i></i> ${esc(t.en)}</span>
         <h1 style="font-size:27px">${esc(t.name)}</h1>
         <p class="lede">${esc(t.tagline)}</p>
         <div class="stats"><div class="stat"><b>${pr.done}/${pr.total}</b><span>شهادات خلصتها</span></div>
@@ -242,15 +247,47 @@
         <span>${esc(x.sub)} · ${esc(x.date)}</span></div><span class="go">${esc(x.kind)}</span></a>`).join('') || '<div class="empty">مفيش عناصر بتاريخ إصدار متأكد منه.</div>'}`;
   }
 
+  function jobCard(j) {
+    const mode = j.mode === 'onsite' ? 'من المكتب' : j.mode === 'hybrid' ? 'هجين' : 'ريموت';
+    return `<article class="jcard">
+      <div class="jhead"><span class="jco">${esc(j.company)}</span><span class="jmode ${esc(j.mode)}">${mode}</span></div>
+      <h3>${esc(j.title)}</h3>
+      ${j.note ? `<p class="jdesc">${esc(j.note)}</p>` : ''}
+      <div class="jmeta"><span>${esc(j.place)}</span><i>·</i><span>اتنشرت ${esc(fmtDate(j.posted))}</span></div>
+      <div class="jfoot"><span class="jlv">${esc(j.level)}</span><span class="jsrc">${esc(j.source)}</span>
+        <a class="jgo" href="${esc(j.link)}" target="_blank" rel="noopener">الوظيفة ↗</a></div>
+    </article>`;
+  }
+
+  function jobsPage(filter) {
+    const remote = jobs.filter(j => j.group === 'remote');
+    const egypt = jobs.filter(j => j.group === 'egypt');
+    const counts = { all: jobs.length, remote: remote.length, egypt: egypt.length };
+    const group = (title, sub, list, cls) => list.length ? `<div class="jgroup ${cls}"><b>${title}</b><span>${list.length}</span><em>${sub}</em></div>
+      <div class="jlist">${list.map(jobCard).join('')}</div>` : '';
+    return topBar() + `<section class="hero" style="padding-top:8px"><span class="kicker"><i></i> Jobs</span>
+      <h1 style="font-size:27px">وظائف كلاود نزلت حديثًا</h1>
+      <p class="lede">كل وظيفة هنا فتحنا صفحتها النهاردة وتأكدنا إنها لسه مفتوحة. نصين: ريموت تقدر تشتغل منها من مصر، ومصر على الأرض.</p>
+      <div class="stamp"><span class="vdot"></span> متحققة <b>${esc(J.verifiedLabel || J.verified)}</b> · ${jobs.length} وظيفة</div></section>
+      <div class="prov" role="tablist">
+        ${[['all', 'الكل'], ['remote', 'ريموت'], ['egypt', 'مصر']].map(([k, l]) =>
+          `<button data-act="jfilter" data-j="${k}" aria-selected="${filter === k}">${l} <b>${counts[k]}</b></button>`).join('')}
+      </div>
+      ${filter !== 'egypt' ? group('ريموت', 'تشتغل منها من مصر', remote, 'remote') : ''}
+      ${filter !== 'remote' ? group('مصر', 'القاهرة والجيزة', egypt, 'egypt') : ''}
+      <p class="foot-note">${esc(J.note || '')} المصادر: صفحات الشركات نفسها وWorkable وGreenhouse وWorkday. LinkedIn وIndeed وWuzzuf بيمنعوا القراءة الآلية فمتستعملوش.</p>`;
+  }
+
   function notFound() { return topBar() + '<div class="empty">الصفحة مش موجودة.</div>'; }
 
   /* ---------- render ---------- */
-  let vfilter = 'all', vprov = 'all', curTrack = '', curProv = '';
+  let vfilter = 'all', vprov = 'all', curTrack = '', curProv = '', jfilter = 'all';
   function render() {
     const r = route();
     let html = '';
     if (r.page === 'home') html = home();
-    else if (r.page === 'tracks') html = tracksIndex();
+    else if (r.page === 'tracks') html = trackPage(D.tracks[0].id, '');
+    else if (r.page === 'jobs') html = jobsPage(jfilter);
     else if (r.page === 'track') html = trackPage(r.arg, curTrack === r.arg ? curProv : '');
     else if (r.page === 'vouchers') html = vouchersPage(vfilter, vprov);
     else if (r.page === 'review') html = reviewPage();
@@ -268,10 +305,12 @@
       home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>',
       tracks: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
       vouchers: '<svg viewBox="0 0 24 24"><path d="M3 9V6h18v3a2 2 0 0 0 0 6v3H3v-3a2 2 0 0 0 0-6z"/></svg>',
-      review: '<svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M20 12a8 8 0 1 1-3-6.2"/></svg>'
+      review: '<svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M20 12a8 8 0 1 1-3-6.2"/></svg>',
+      jobs: '<svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/></svg>'
     };
     return `<a href="#/" ${on('home')}>${ico.home}<span>الرئيسية</span></a>
       <a href="#/tracks" ${on('tracks')}>${ico.tracks}<span>المسارات</span></a>
+      <a href="#/jobs" ${on('jobs')}>${ico.jobs}<span>وظائف</span></a>
       <a href="#/vouchers" ${on('vouchers')}>${ico.vouchers}<span>فاوتشرز</span></a>
       <a href="#/review" ${on('review')}>${ico.review}<span>مراجعة</span></a>`;
   }
@@ -285,6 +324,7 @@
       curTrack = el.dataset.track; curProv = el.dataset.prov;
       render(); return;
     }
+    if (act === 'jfilter') { jfilter = el.dataset.j; render(); return; }
     if (act === 'vfilter') { vfilter = el.dataset.v; render(); return; }
     if (act === 'vprov') { vprov = el.dataset.p; render(); return; }
     if (act === 'done') {
@@ -330,6 +370,7 @@
       certs.forEach(c => { if ((c.name + ' ' + (c.code || '') + ' ' + c.provider).toLowerCase().includes(q)) out.push({ t: c.provider, n: c.name, s: c.trackName, h: '#/track/' + c.track }); });
       trainings.forEach(x => { if ((x.title + ' ' + x.provider).toLowerCase().includes(q)) out.push({ t: x.provider, n: x.title, s: x.trackName, h: '#/track/' + x.track }); });
       vouchers.forEach(v => { if ((v.name + ' ' + v.saves).toLowerCase().includes(q)) out.push({ t: 'فاوتشر', n: v.name, s: v.saves, h: '#/vouchers' }); });
+      jobs.forEach(j => { if ((j.title + ' ' + j.company + ' ' + j.place + ' ' + j.level).toLowerCase().includes(q)) out.push({ t: 'وظيفة', n: j.title, s: j.company + ' · ' + j.place, h: '#/jobs' }); });
       hits.innerHTML = out.slice(0, 40).map(x => `<a class="hit" href="${x.h}"><div><b>${esc(x.n)}</b><span>${esc(x.s)}</span></div><span class="k">${esc(x.t)}</span></a>`).join('') || '<p class="foot-note">مفيش نتائج.</p>';
     };
     input.addEventListener('input', draw);
