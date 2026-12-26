@@ -517,8 +517,10 @@
       const id = String(firstOf(g, ['id', 'key', 'kind', 'slug', 'type']) || ('g' + i));
       const label = firstOf(g, ['name', 'title', 'label']) || (PREP_RE.test(id) ? 'الأساسيات' : 'مسارات الوظائف');
       const sub = firstOf(g, ['note', 'desc', 'description', 'sub', 'tagline']) || '';
+      const en = firstOf(g, ['en', 'enName', 'english', 'title_en']) || '';
       const bucket = ensure(id, label, sub, PREP_RE.test(id) ? 'prep' : 'career');
       bucket.labelSet = true; if (sub) bucket.subSet = true;
+      if (en) bucket.en = en;
     });
     D.tracks.forEach(t => {
       const g = groupOf(t);
@@ -722,9 +724,9 @@
         <h1>${esc(g ? g.label : 'الخريطة')}</h1>
         <p class="lede">${esc(g ? g.sub : '')}</p>
       </div>
-      <div class="groupnav">
-        <a href="#/basics" aria-selected="${isPrep}">الأساسيات</a>
-        <a href="#/tracks" aria-selected="${!isPrep}">مسارات الشغل</a>
+      <div class="groupnav" dir="ltr">
+        <a href="#/basics" aria-selected="${isPrep}">${esc(groupEn('prep'))}</a>
+        <a href="#/tracks" aria-selected="${!isPrep}">${esc(groupEn('career'))}</a>
       </div>
     </section>
     ${isPrep ? '' : startCard()}
@@ -732,13 +734,18 @@
     <p class="foot-note">جوه كل مسار: الطريق المجاني، الشهادات الاختيارية، والتدريبات.</p>`;
   }
 
-  const GROUP_LINK = { prep: { hash: '#/basics', label: 'الأساسيات' }, career: { hash: '#/tracks', label: 'مسارات الشغل' } };
+  function groupEn(kind) {
+    const g = groupedTracks().find(x => x.kind === kind);
+    if (g && g.en) return g.en;
+    return kind === 'prep' ? 'Prerequisites' : 'Career tracks';
+  }
+  const GROUP_LINK = { prep: { hash: '#/basics', kind: 'prep' }, career: { hash: '#/tracks', kind: 'career' } };
   function trackTabs(activeId, kind) {
     const g = groupedTracks().find(x => x.kind === (kind || 'career'));
     const list = g ? g.tracks : D.tracks;
     const other = (kind || 'career') === 'career' ? GROUP_LINK.prep : GROUP_LINK.career;
     return `<div class="ttabs" role="tablist" aria-label="المسارات">
-      <a class="tswitch" href="${other.hash}">${esc(other.label)} ↹</a>
+      <a class="tswitch" href="${other.hash}" dir="ltr">${esc(groupEn(other.kind))} ↹</a>
       ${list.map(t => `<a role="tab" href="#/track/${esc(t.id)}" aria-selected="${t.id === activeId}" style="--hue:${esc(t.hue)}" dir="ltr">${esc(t.en || t.name)}</a>`).join('')}
     </div>`;
   }
@@ -750,9 +757,9 @@
   }
   function sectionTabs(t, sec, pid, steps) {
     const tabs = [
-      ['route', 'الطريق', steps.length],
-      ['certs', 'الشهادات', certCount(t, pid)],
-      ['trainings', 'التدريبات', (t.trainings || []).length]
+      ['route', 'Route', steps.length],
+      ['certs', 'Certificates', certCount(t, pid)],
+      ['trainings', 'Trainings', (t.trainings || []).length]
     ];
     return `<div class="sectabs" role="tablist" aria-label="أقسام المسار">${tabs.map(([k, label, n]) =>
       `<a role="tab" href="#/track/${esc(t.id)}/${k}" aria-selected="${sec === k}">${label}${n ? `<b>${n}</b>` : ''}</a>`).join('')}</div>`;
