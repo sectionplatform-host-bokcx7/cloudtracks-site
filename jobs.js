@@ -5,7 +5,7 @@
 window.JOBS = {
   verified: "2026-12-26",
   verifiedLabel: "٢٦ ديسمبر ٢٠٢٦",
-  note: "كل رابط هنا اتفتح النهاردة واتأكدنا إن الوظيفة لسه مفتوحة. أي وظيفة تقفل بتتشال من الليستة.",
+  note: "كل رابط هنا اتفتح النهاردة واتأكدنا إن التقديم عليه لسه شغال. أي وظيفة تقفل أو تشيل زرار التقديم بتتشال من الليستة.",
   items: [
     /* ---------- مصر ---------- */
     {
@@ -33,20 +33,6 @@ window.JOBS = {
       source: "Workable",
       link: "https://jobs.workable.com/view/6cRrchFGPEZuwWyddkt8Vx/remote-senior-hosting-engineer---azure-in-egypt-at-partner-one-software-inc",
       note: "استضافة وإدارة أنظمة على Azure لعملاء الشركة."
-    },
-    {
-      id: "a1softech-junior-devops",
-      group: "egypt",
-      title: "Junior DevOps Engineer",
-      company: "a1softech",
-      place: "القاهرة",
-      mode: "onsite",
-      level: "Junior · 0–2 سنوات",
-      minYears: 0,
-      posted: "2026-12-26",
-      source: "founditgulf",
-      link: "https://www.founditgulf.com/job/junior-devops-engineer-a1softech-egypt-70444801",
-      note: "أقرب إعلان لمستواه على الصفحة: Docker وKubernetes وCI/CD وأساسيات كلاود، وخبرة 0–2 سنة."
     },
     {
       id: "t63-cloud",
@@ -99,7 +85,7 @@ window.JOBS = {
       posted: "2026-12-04",
       source: "Alion",
       link: "https://alion.io/job/vertex-technologies-middle-azure-cloud-engineer",
-      note: "أقرب وظيفة هنا لمستوى junior: Azure وPowerShell وخبرة سنتين."
+      note: "أقرب وظيفة هنا لمستوى junior: Azure وPowerShell وخبرة سنتين. التقديم على Alion محتاج حساب مجاني."
     },
 
     /* ---------- ريموت ---------- */
