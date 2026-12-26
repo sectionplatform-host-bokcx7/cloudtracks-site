@@ -263,7 +263,7 @@
     const remote = jobs.filter(j => j.group === 'remote');
     const egypt = jobs.filter(j => j.group === 'egypt');
     const counts = { all: jobs.length, remote: remote.length, egypt: egypt.length };
-    const group = (title, sub, list, cls) => list.length ? `<div class="jgroup ${cls}"><b>${title}</b><span>${list.length}</span><em>${sub}</em></div>
+    const group = (title, sub, list, cls) => list.length ? `<div class="jgroup ${cls}"><b>${title}</b><span>${list.length} وظائف · ${sub}</span><i></i></div>
       <div class="jlist">${list.map(jobCard).join('')}</div>` : '';
     return topBar() + `<section class="hero" style="padding-top:8px"><span class="kicker"><i></i> Jobs</span>
       <h1 style="font-size:27px">وظائف كلاود نزلت حديثًا</h1>
