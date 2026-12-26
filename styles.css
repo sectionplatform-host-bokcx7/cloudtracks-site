@@ -735,3 +735,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .th .stat span{font-size:10.5px}
 .th-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:11px}
 .th-strip .slabel{font-size:10.5px}
+
+/* ---------- home map + lane branches ---------- */
+.mapmore{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;padding:12px 14px;
+  border-radius:13px;border:1px dashed var(--line2);color:var(--ink2);text-decoration:none;font-size:12.5px}
+.mapmore span{color:var(--signal);font-size:15px}
+.branch{position:relative;margin:4px 0 14px}
+.fork{position:absolute;inset-inline-start:-21px;top:1px;width:15px;height:24px;display:block;
+  border-inline-start:2px solid color-mix(in srgb,var(--hue) 55%,var(--line2));
+  border-block-start:2px solid color-mix(in srgb,var(--hue) 55%,var(--line2));
+  border-start-start-radius:12px}
+.bhead{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.bname{font-size:13px;font-weight:700;color:var(--ink)}
+.bcount{font-size:10px;color:var(--muted);padding:2px 7px;border-radius:999px;border:1px solid var(--line2)}
+.btag{margin:0 0 6px;font-size:11.5px;color:var(--muted);line-height:1.55}
+.branch .lpath{margin:6px 0 0}
+.branch .lstep{border-style:dashed;background:transparent}
+
+/* lane branches read as their own small path */
+.branch .lpath{position:relative;padding-inline-start:26px;margin:8px 0 0}
+.branch .lpath:before{content:"";position:absolute;inset-inline-start:9px;top:12px;bottom:12px;width:2px;border-radius:2px;
+  background:color-mix(in srgb,var(--hue) 35%,var(--line2))}
+.branch .lstep{position:relative;grid-template-columns:1fr auto}
+.branch .lstep .lnum{position:absolute;inset-inline-start:-26px;top:10px;width:20px;height:20px;
+  background:var(--bg);border:1px solid color-mix(in srgb,var(--hue) 45%,var(--line2));color:var(--ink2)}
+.branch .lstep.done .lnum{background:var(--ok);border-color:var(--ok);color:#04120b}
+.branch .lstep h5{text-align:start}
+.branch .lstep .pmeta{justify-content:flex-start}

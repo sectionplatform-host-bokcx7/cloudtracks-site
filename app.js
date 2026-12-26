@@ -420,7 +420,6 @@
         <div class="ladder">${list.map((c, i) => certStep(c, t.id + '|' + pid + '|' + c.name, i, t)).join('')}</div></section>` : ''}
       ${lanes.map(({ lane, list: items, trainings: laneTrainings }) => `<section class="sec lane"><div class="sechead"><h2>${esc(lane.name)}</h2><span class="scount">${items.length ? items.length + ' شهادة · ' : ''}${esc(name)}</span></div>
         ${lane.tagline ? `<p class="laneled">${esc(lane.tagline)}</p>` : ''}
-        ${lanePath(lane, t)}
         ${items.length ? `<div class="ladder">${items.map((c, i) => certStep(c, t.id + '|' + lane.id + '|' + pid + '|' + c.name, i, t)).join('')}</div>` : ''}
         ${laneTrainings.length ? `<div class="trainwrap">${laneTrainings.map(trainingCard).join('')}</div>` : ''}</section>`).join('')}
       ${trainings.length ? `<section class="sec"><div class="sechead"><h2>تدريبات المسار</h2><span class="scount">منصات تعلّم</span></div>
@@ -464,8 +463,9 @@
         <h3>${esc(x.title)}</h3><p>${esc(x.sub)}</p>
         <div class="meta"><span>${esc(P[x.provider] ? P[x.provider].name : '')}</span></div></a>`).join('')}</div></section>` : ''}
 
-    <section class="sec"><div class="sechead"><h2>المسارات</h2><a href="#/tracks">الكل</a></div>
-      ${homeGroups()}</section>
+    ${startCard()}
+    <section class="sec"><div class="sechead"><h2>الخريطة</h2><a href="#/tracks">الكل</a></div>
+      ${mapBlock(9)}</section>
 
     <section class="sec"><div class="sechead"><h2>أحدث وظائف الكلاود</h2><a href="#/jobs">كل الوظائف ←</a></div>
       <div class="jlist">${jobs.slice(0, 3).map(j => jobCard(j)).join('') || '<div class="empty">مفيش وظائف متحققة دلوقتي.</div>'}</div>
@@ -658,8 +658,25 @@
       <span class="mn-arrow" aria-hidden="true">←</span>
     </a>`;
   }
-  function tracksPage() {
+  function mapBlock(limit) {
     const gs = groupedTracks();
+    const total = gs.reduce((n, g) => n + g.tracks.length, 0);
+    let shown = 0;
+    return `<div class="map">
+      <i class="mapline" aria-hidden="true"></i>
+      ${gs.map(g => {
+        const list = limit ? g.tracks.slice(0, Math.max(1, limit - shown)) : g.tracks;
+        shown += list.length;
+        if (!list.length) return '';
+        return `<div class="mapgroup mapgroup--${g.kind}">
+          <span class="mapdot" aria-hidden="true"></span>
+          <span class="mg-label"><b>${esc(g.label)}<em>${g.tracks.length}</em></b><span>${esc(g.sub)}</span></span>
+        </div>${list.map(t => mapNode(t, g.kind)).join('')}`;
+      }).join('')}
+      ${limit && shown < total ? `<a class="mapmore" href="#/tracks">الخريطة كاملة · ${total} مسار <span aria-hidden="true">←</span></a>` : ''}
+    </div>`;
+  }
+  function tracksPage() {
     const total = D.tracks.length;
     return topBar('TRACKS') + `
     <section class="hero signal-hero section-hero tracks-hero">
@@ -670,13 +687,7 @@
       </div>
     </section>
     ${startCard()}
-    <div class="map">
-      <i class="mapline" aria-hidden="true"></i>
-      ${gs.map(g => `<div class="mapgroup mapgroup--${g.kind}">
-        <span class="mapdot" aria-hidden="true"></span>
-        <span class="mg-label"><b>${esc(g.label)}<em>${g.tracks.length}</em></b><span>${esc(g.sub)}</span></span>
-      </div>${g.tracks.map(t => mapNode(t, g.kind)).join('')}`).join('')}
-    </div>
+    ${mapBlock(0)}
     <p class="foot-note">جوه كل مسار، الطريق المجاني الأول، وبعده الشهادات الاختيارية.</p>`;
   }
 
@@ -754,6 +765,12 @@
             </div></div>`;
         }).join('')}
       </div>
+      ${(t.lanes || []).filter(l => routeSteps(l).length).map(l => `<div class="branch">
+        <i class="fork" aria-hidden="true"></i>
+        <div class="bhead"><span class="bname">${esc(l.name)}</span><span class="bcount">${routeSteps(l).length} خطوة</span></div>
+        ${l.tagline ? `<p class="btag">${esc(l.tagline)}</p>` : ''}
+        ${lanePath(l, t)}
+      </div>`).join('')}
     </section>`;
   }
   function startCard() {
