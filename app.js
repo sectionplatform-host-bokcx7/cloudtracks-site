@@ -697,7 +697,7 @@
   }
   function mapBlock(limit, kind, skipHead) {
     const all = groupedTracks();
-    const gs = kind ? all.filter(g => g.kind === kind) : all;
+    const gs = kind ? all.filter(g => g.kind === kind) : all.filter(g => g.kind !== 'prep');
     const total = gs.reduce((n, g) => n + g.tracks.length, 0);
     let shown = 0;
     return `<div class="map">
@@ -714,24 +714,18 @@
       ${limit && shown < total ? `<a class="mapmore" href="#/tracks">الخريطة كاملة · ${total} مسار <span aria-hidden="true">←</span></a>` : ''}
     </div>`;
   }
-  function tracksPage(kind) {
-    const isPrep = kind === 'prep';
-    const g = groupedTracks().find(x => x.kind === (kind || 'career'));
-    const total = g ? g.tracks.length : D.tracks.length;
-    return topBar(isPrep ? 'BASICS' : 'TRACKS') + `
+  function tracksPage() {
+    const g = groupedTracks().find(x => x.kind === 'career');
+    return topBar('TRACKS') + `
     <section class="hero signal-hero section-hero tracks-hero">
       <div class="signal-content">
-        <span class="kicker" dir="ltr"><i></i> ${isPrep ? 'START HERE' : 'THE CLOUD MAP'}</span>
-        <h1>${esc(g ? g.label : 'الخريطة')}</h1>
+        <span class="kicker" dir="ltr"><i></i> THE CLOUD MAP</span>
+        <h1>${esc(g ? g.label : 'مسارات الكلاود')}</h1>
         <p class="lede">${esc(g ? g.sub : '')}</p>
       </div>
-      <div class="groupnav" dir="ltr">
-        <a href="#/basics" aria-selected="${isPrep}">${esc(groupEn('prep'))}</a>
-        <a href="#/tracks" aria-selected="${!isPrep}">${esc(groupEn('career'))}</a>
-      </div>
     </section>
-    ${isPrep ? '' : startCard()}
-    ${mapBlock(0, kind, true)}
+    ${startCard()}
+    ${mapBlock(0, 'career', true)}
     <p class="foot-note">جوه كل مسار: الطريق المجاني، الشهادات الاختيارية، والتدريبات.</p>`;
   }
 
@@ -744,9 +738,7 @@
   function trackTabs(activeId, kind) {
     const g = groupedTracks().find(x => x.kind === (kind || 'career'));
     const list = g ? g.tracks : D.tracks;
-    const other = (kind || 'career') === 'career' ? GROUP_LINK.prep : GROUP_LINK.career;
     return `<div class="ttabs" role="tablist" aria-label="المسارات">
-      <a class="tswitch" href="${other.hash}" dir="ltr">${esc(groupEn(other.kind))} ↹</a>
       ${list.map(t => `<a role="tab" href="#/track/${esc(t.id)}" aria-selected="${t.id === activeId}" style="--hue:${esc(t.hue)}" dir="ltr">${esc(t.en || t.name)}</a>`).join('')}
     </div>`;
   }
@@ -831,7 +823,7 @@
     </section>`;
   }
   function startCard() {
-    const gs = groupedTracks();
+    const gs = groupedTracks().filter(g => g.kind !== 'prep');
     const first = gs.length ? gs[0].tracks : D.tracks;
     const pick = first.find(t => trackProgress(t).done < trackProgress(t).total) || first[0];
     if (!pick) return '';
@@ -1053,7 +1045,7 @@
     let html = '';
     if (r.page === 'home') html = home();
     else if (r.page === 'tracks') html = tracksPage('career');
-    else if (r.page === 'basics') html = tracksPage('prep');
+    else if (r.page === 'basics') { location.replace('#/tracks'); return; }
     else if (r.page === 'track') html = trackPage(r.arg, providerByTrack.get(r.arg), r.sub);
     else if (r.page === 'jobs') html = jobsPage(jfilter === 'fit' && !activeProfile() ? 'all' : jfilter);
     else if (r.page === 'profile') html = profilePage();
@@ -1070,7 +1062,7 @@
   }
 
   function tabs(r) {
-    const on = p => (r.page === p || (p === 'tracks' && (r.page === 'track' || r.page === 'basics')) || (p === 'jobs' && r.page === 'profile')) ? 'aria-current="page"' : '';
+    const on = p => (r.page === p || (p === 'tracks' && r.page === 'track') || (p === 'jobs' && r.page === 'profile')) ? 'aria-current="page"' : '';
     const ico = {
       home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>',
       tracks: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
