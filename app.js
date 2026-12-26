@@ -247,8 +247,8 @@
   /* ---------- routing ---------- */
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
-    const [page, arg] = h.split('/');
-    return { page: page || 'home', arg: arg || '' };
+    const [page, arg, sub] = h.split('/');
+    return { page: page || 'home', arg: arg || '', sub: sub || '' };
   }
 
   const BRIEFCASE = '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M3 12a19 19 0 0 0 18 0m-9 1v3"/></svg>';
@@ -370,63 +370,70 @@
     (t.lanes || []).forEach(l => Object.keys(l.ladder || {}).forEach(p => { if ((l.ladder[p] || []).length) seen.add(p); }));
     return D.providers.map(p => p.id).filter(id => seen.has(id)).concat([...seen].filter(id => !P[id]));
   }
-  function certStep(c, key, i, t) {
+  function certCard(c, key, t) {
     const done = isDone(key);
     const costLine = String(c.costToYou || '').trim();
     const freeish = /مجان|مشمول|فاوتشر/.test(costLine) && !/^مفيش فاوتشر/.test(costLine);
     const fr = c.freeRoute && t ? findStep(t, c.freeRoute) : null;
-    return `<div class="step ${done ? 'done' : ''}" id="cert-${esc(key).replace(/[^a-z0-9]/gi, '-')}"><div class="num">${done ? '✓' : i + 1}</div>
-      <div class="cert"><h4>${esc(c.name)}</h4>
-        ${c.code ? `<div class="code">${esc(c.code)}</div>` : ''}
-        <p>${esc(c.note || '')}</p>
-        ${costLine ? `<div class="costline ${freeish ? 'free' : ''}">${esc(costLine)}</div>` : ''}
-        ${fr ? `<button type="button" class="freelink" data-act="goto" data-target="${fr.id}">المهارة نفسها موجودة في الطريق المجاني: <b>${esc(c.freeRoute)}</b></button>` : ''}
-        <div class="foot"><span class="lvl">${esc(c.level || '')}</span>
-          <a class="go" href="${esc(c.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
-        ${vouchersBlock(c)}
-        ${routesBlock(c)}
-        <div class="certbtns">
-          <button data-act="done" data-key="${esc(key)}" data-on="${done ? 1 : 0}">${done ? 'خلصتها ✓' : 'خلصتها'}</button>
-          <button data-act="saved" data-key="${esc(key)}" data-on="${saves[key] ? 1 : 0}">${saves[key] ? 'محفوظة ★' : 'حفظ'}</button>
-        </div></div></div>`;
+    return `<article class="cert certcard ${done ? 'done' : ''}" id="cert-${esc(key).replace(/[^a-z0-9]/gi, '-')}">
+      <div class="chead"><h4>${esc(c.name)}</h4>${c.code ? `<span class="code">${esc(c.code)}</span>` : ''}</div>
+      ${c.note ? `<p>${esc(c.note)}</p>` : ''}
+      ${costLine ? `<div class="costline ${freeish ? 'free' : ''}">${esc(costLine)}</div>` : ''}
+      ${fr ? `<button type="button" class="freelink" data-act="goto" data-target="${fr.id}">المهارة نفسها موجودة في الطريق المجاني: <b>${esc(c.freeRoute)}</b></button>` : ''}
+      ${vouchersBlock(c)}
+      ${routesBlock(c)}
+      <div class="cfoot">
+        <span class="lvl">${esc(c.level || '')}</span>
+        <a class="go" href="${esc(c.link)}" target="_blank" rel="noopener">الصفحة ↗</a>
+        <button data-act="saved" data-key="${esc(key)}" data-on="${saves[key] ? 1 : 0}">${saves[key] ? 'محفوظة ★' : 'حفظ'}</button>
+        <button class="${done ? 'on' : ''}" data-act="done" data-key="${esc(key)}" data-on="${done ? 1 : 0}">${done ? 'خلصتها ✓' : 'خلصتها'}</button>
+      </div>
+    </article>`;
   }
   const providerAllows = (item, pid) => !Array.isArray(item.providers) || !item.providers.length || item.providers.includes(pid);
   function trainingCard(tr) {
-    return `<div class="cert" style="margin-bottom:9px">
-      <h4>${esc(tr.title)}</h4>
+    return `<div class="cert traincard">
+      <div class="chead"><h4>${esc(tr.title)}</h4></div>
       <div class="code">${esc(tr.provider)}${tr.level ? ' · ' + esc(tr.level) : ''}${tr.length ? ' · ' + esc(tr.length) : ''}${tr.released ? ' · جديد ' + esc(tr.released) : ''}</div>
-      <p>${esc(tr.note || '')}</p>
-      <div class="foot"><span class="cost">${esc(tr.cost || '')}</span><a class="go" href="${esc(tr.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
+      ${tr.note ? `<p>${esc(tr.note)}</p>` : ''}
+      <div class="cfoot"><span class="lvl">${esc(tr.cost || '')}</span>
+        <a class="go" href="${esc(tr.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
       ${routesBlock(tr)}
     </div>`;
   }
-  function scopeFor(t, pid) {
+  function certsFor(t, pid) {
     const list = (t.ladder && t.ladder[pid]) || [];
-    const lanes = (t.lanes || []).map(l => ({
-      lane: l,
-      list: (l.ladder && l.ladder[pid]) || [],
-      trainings: (l.trainings || []).filter(tr => providerAllows(tr, pid))
-    })).filter(x => x.list.length || x.trainings.length);
-    const trainings = (t.trainings || []).filter(tr => providerAllows(tr, pid));
-    const vouchersFor = vouchers.filter(v => v.provider === pid && v.status !== 'closed');
-    return { list, lanes, trainings, vouchersFor, count: list.length + lanes.reduce((n, x) => n + x.list.length, 0) };
+    const lanes = (t.lanes || []).map(l => ({ lane: l, list: (l.ladder && l.ladder[pid]) || [] })).filter(x => x.list.length);
+    const count = list.length + lanes.reduce((n, x) => n + x.list.length, 0);
+    return { list, lanes, count };
   }
-  function renderScope(t, pid) {
-    const { list, lanes, trainings, vouchersFor, count } = scopeFor(t, pid);
+  const certCount = (t, pid) => certsFor(t, pid).count;
+  function certsSection(t, pid) {
+    const { list, lanes, count } = certsFor(t, pid);
     const name = providerNameOf(pid);
-    if (!count && !trainings.length && !lanes.length) return `<section class="sec"><div class="sechead"><h2>سلم ${esc(name)}</h2></div>
-      <div class="empty">مفيش شهادات ${esc(name)} في المسار ده لسه.</div></section>`;
-    return `${list.length ? `<section class="sec"><div class="sechead"><h2>سلم ${esc(name)}</h2><span class="scount">${list.length} شهادة</span></div>
-        <div class="ladder">${list.map((c, i) => certStep(c, t.id + '|' + pid + '|' + c.name, i, t)).join('')}</div></section>` : ''}
-      ${lanes.map(({ lane, list: items, trainings: laneTrainings }) => `<section class="sec lane"><div class="sechead"><h2>${esc(lane.name)}</h2><span class="scount">${items.length ? items.length + ' شهادة · ' : ''}${esc(name)}</span></div>
+    const vouchersFor = vouchers.filter(v => v.provider === pid && v.status !== 'closed');
+    if (!count) return `<div class="empty">مفيش شهادات ${esc(name)} في المسار ده لسه.</div>`;
+    return `<div class="certgrid">
+      ${list.map(c => certCard(c, t.id + '|' + pid + '|' + c.name, t)).join('')}
+      ${lanes.map(({ lane, list: items }) => `<div class="lanegroup"><h3 class="lanehead">${esc(lane.name)}</h3>
         ${lane.tagline ? `<p class="laneled">${esc(lane.tagline)}</p>` : ''}
-        ${items.length ? `<div class="ladder">${items.map((c, i) => certStep(c, t.id + '|' + lane.id + '|' + pid + '|' + c.name, i, t)).join('')}</div>` : ''}
-        ${laneTrainings.length ? `<div class="trainwrap">${laneTrainings.map(trainingCard).join('')}</div>` : ''}</section>`).join('')}
-      ${trainings.length ? `<section class="sec"><div class="sechead"><h2>تدريبات المسار</h2><span class="scount">منصات تعلّم</span></div>
+        ${items.map(c => certCard(c, t.id + '|' + lane.id + '|' + pid + '|' + c.name, t)).join('')}</div>`).join('')}
+    </div>
+    ${vouchersFor.length ? `<section class="sec"><div class="sechead"><h2>فاوتشرز ${esc(providerShort(pid))}</h2><a href="#/vouchers">الكل</a></div>
+      ${vouchersFor.slice(0, 2).map(voucherCard).join('')}</section>` : ''}`;
+  }
+  function trainingsSection(t, pid) {
+    const own = (t.trainings || []).filter(tr => providerAllows(tr, pid));
+    const laneTr = (t.lanes || []).map(l => ({ lane: l, list: (l.trainings || []).filter(tr => providerAllows(tr, pid)) })).filter(x => x.list.length);
+    const name = providerNameOf(pid);
+    if (!own.length && !laneTr.length) return `<div class="empty">مفيش تدريبات ${esc(name)} في المسار ده.</div>`;
+    return `<div class="traingrid">
+      ${own.length ? `<section class="sec"><div class="sechead"><h2>تدريبات المسار</h2><span class="scount">${own.length} تدريب</span></div>
         <p class="laneled">كورسات على منصات زي Coursera وManara وTryHackMe، مش شهادات مزود كلاود.</p>
-        <div class="trainwrap">${trainings.map(trainingCard).join('')}</div></section>` : ''}
-      ${vouchersFor.length ? `<section class="sec"><div class="sechead"><h2>فاوتشرز ${esc(providerShort(pid))}</h2><a href="#/vouchers">الكل</a></div>
-        ${vouchersFor.slice(0, 2).map(voucherCard).join('')}</section>` : ''}`;
+        <div class="trainwrap">${own.map(trainingCard).join('')}</div></section>` : ''}
+      ${laneTr.map(({ lane, list }) => `<section class="sec"><div class="sechead"><h2>${esc(lane.name)}</h2><span class="scount">${list.length} تدريب</span></div>
+        <div class="trainwrap">${list.map(trainingCard).join('')}</div></section>`).join('')}
+    </div>`;
   }
 
   function topBar(title) {
@@ -566,6 +573,33 @@
       <span class="rmeta">${esc([r.provider, r.meta].filter(Boolean).join(' · '))}${r.included ? '<i class="rinc-i">مشترك ✓</i>' : ''}</span></li>`).join('')}</ul></details>`;
   }
 
+  const ROUTE_LIST_KEYS = ['path', 'route', 'steps', 'freeRoute', 'routeSteps', 'learningRoute', 'curriculum'];
+  function routeSteps(t) {
+    for (const k of ROUTE_LIST_KEYS) {
+      const v = t && t[k];
+      if (Array.isArray(v) && v.length) {
+        return v.filter(x => x && (x.title || x.link)).map((x, i) => {
+          const r = normRoute(x) || { title: '', url: '', provider: '', meta: '', included: false };
+          return Object.assign({}, r, {
+            i,
+            included: x.included === true || r.included,
+            note: x.note || x.desc || '',
+            level: x.level || '',
+            length: x.length || x.duration || '',
+            cost: x.cost || '',
+            meta: [x.level, x.length].filter(Boolean).join(' · ')
+          });
+        }).filter(s => s.title);
+      }
+    }
+    return [];
+  }
+  const stepKey = (t, i) => t.id + '|r|' + i;
+  function routeProgress(t, steps) {
+    const done = steps.filter((s) => isDone(stepKey(t, s.i))).length;
+    return { done, total: steps.length, pct: steps.length ? Math.round(done / steps.length * 100) : 0 };
+  }
+
   function stepId(t, i, lane) { return 'st-' + esc(t.id) + (lane ? '-' + esc(lane) : '') + '-' + i; }
   function findStep(t, title) {
     if (!title) return null;
@@ -658,8 +692,9 @@
       <span class="mn-arrow" aria-hidden="true">←</span>
     </a>`;
   }
-  function mapBlock(limit) {
-    const gs = groupedTracks();
+  function mapBlock(limit, kind) {
+    const all = groupedTracks();
+    const gs = kind ? all.filter(g => g.kind === kind) : all;
     const total = gs.reduce((n, g) => n + g.tracks.length, 0);
     let shown = 0;
     return `<div class="map">
@@ -676,70 +711,53 @@
       ${limit && shown < total ? `<a class="mapmore" href="#/tracks">الخريطة كاملة · ${total} مسار <span aria-hidden="true">←</span></a>` : ''}
     </div>`;
   }
-  function tracksPage() {
-    const total = D.tracks.length;
-    return topBar('TRACKS') + `
+  function tracksPage(kind) {
+    const isPrep = kind === 'prep';
+    const g = groupedTracks().find(x => x.kind === (kind || 'career'));
+    const total = g ? g.tracks.length : D.tracks.length;
+    return topBar(isPrep ? 'BASICS' : 'TRACKS') + `
     <section class="hero signal-hero section-hero tracks-hero">
       <div class="signal-content">
-        <span class="kicker" dir="ltr"><i></i> THE CLOUD MAP</span>
-        <h1>الخريطة</h1>
-        <p class="lede">${total} مسار على خط واحد: أساسيات تبدأ بيها، وبعدها مسارات الشغل.</p>
+        <span class="kicker" dir="ltr"><i></i> ${isPrep ? 'START HERE' : 'THE CLOUD MAP'}</span>
+        <h1>${esc(g ? g.label : 'الخريطة')}</h1>
+        <p class="lede">${esc(g ? g.sub : '')} ${total} ${isPrep ? 'موضوع' : 'مسار'}.</p>
+      </div>
+      <div class="groupnav">
+        <a href="#/basics" aria-selected="${isPrep}">الأساسيات</a>
+        <a href="#/tracks" aria-selected="${!isPrep}">مسارات الشغل</a>
       </div>
     </section>
-    ${startCard()}
-    ${mapBlock(0)}
-    <p class="foot-note">جوه كل مسار، الطريق المجاني الأول، وبعده الشهادات الاختيارية.</p>`;
+    ${isPrep ? '' : startCard()}
+    ${mapBlock(0, kind)}
+    <p class="foot-note">جوه كل مسار: الطريق المجاني، الشهادات الاختيارية، والتدريبات.</p>`;
   }
 
-  function trackTabs(activeId) {
-    const gs = groupedTracks();
-    const multi = gs.length > 1;
-    let prev = null;
-    const items = tracksInOrder().map(t => {
-      const g = groupOf(t);
-      const sep = multi && prev !== null && g.kind !== prev ? '<i class="tsep" aria-hidden="true"></i>' : '';
-      prev = g.kind;
-      return sep + `<a role="tab" href="#/track/${esc(t.id)}" aria-selected="${t.id === activeId}" class="ttab--${g.kind}" style="--hue:${esc(t.hue)}">${esc(t.name)}</a>`;
-    }).join('');
-    return `<div class="ttabs" role="tablist" aria-label="المسارات">${items}</div>`;
+  const GROUP_LINK = { prep: { hash: '#/basics', label: 'الأساسيات' }, career: { hash: '#/tracks', label: 'مسارات الشغل' } };
+  function trackTabs(activeId, kind) {
+    const g = groupedTracks().find(x => x.kind === (kind || 'career'));
+    const list = g ? g.tracks : D.tracks;
+    const other = (kind || 'career') === 'career' ? GROUP_LINK.prep : GROUP_LINK.career;
+    return `<div class="ttabs" role="tablist" aria-label="المسارات">
+      <a class="tswitch" href="${other.hash}">${esc(other.label)} ↹</a>
+      ${list.map(t => `<a role="tab" href="#/track/${esc(t.id)}" aria-selected="${t.id === activeId}" style="--hue:${esc(t.hue)}" dir="ltr">${esc(t.en || t.name)}</a>`).join('')}
+    </div>`;
+  }
+  function providerRail(t, pid, provs, sec) {
+    return `<div class="provrail" role="tablist" aria-label="مزودين الكلاود">${provs.map(p => {
+      const c = certCount(t, p);
+      return `<button type="button" role="tab" id="provider-${esc(p)}" aria-selected="${p === pid}" data-act="prov" data-rerender="1" data-track="${esc(t.id)}" data-prov="${esc(p)}" data-sec="${esc(sec)}">${esc(providerShort(p))} <b>${c}</b></button>`;
+    }).join('')}</div>`;
+  }
+  function sectionTabs(t, sec, pid, steps) {
+    const tabs = [
+      ['route', 'الطريق', steps.length],
+      ['certs', 'الشهادات', certCount(t, pid)],
+      ['trainings', 'التدريبات', (t.trainings || []).length]
+    ];
+    return `<div class="sectabs" role="tablist" aria-label="أقسام المسار">${tabs.map(([k, label, n]) =>
+      `<a role="tab" href="#/track/${esc(t.id)}/${k}" aria-selected="${sec === k}">${label}${n ? `<b>${n}</b>` : ''}</a>`).join('')}</div>`;
   }
 
-
-  /* ---------- the free route a track leads with ---------- */
-  const ROUTE_LIST_KEYS = ['path', 'route', 'steps', 'freeRoute', 'routeSteps', 'learningRoute', 'curriculum'];
-  function routeSteps(t) {
-    for (const k of ROUTE_LIST_KEYS) {
-      const v = t && t[k];
-      if (Array.isArray(v) && v.length) {
-        return v.filter(x => x && (x.title || x.link)).map((x, i) => {
-          const r = normRoute(x) || { title: '', url: '', provider: '', meta: '', included: false };
-          return Object.assign({}, r, {
-            i,
-            included: x.included === true || r.included,
-            note: x.note || x.desc || '',
-            level: x.level || '',
-            length: x.length || x.duration || '',
-            cost: x.cost || '',
-            meta: [x.level, x.length].filter(Boolean).join(' · ')
-          });
-        }).filter(s => s.title);
-      }
-    }
-    return [];
-  }
-  const stepKey = (t, i) => t.id + '|r|' + i;
-  function routeProgress(t, steps) {
-    const done = steps.filter((s) => isDone(stepKey(t, s.i))).length;
-    return { done, total: steps.length, pct: steps.length ? Math.round(done / steps.length * 100) : 0 };
-  }
-  const certFree = c => c.freeWithVoucher === true || c.voucherCovered === true || c.costToUser === 0
-    || /voucher|فاوتشر|مجان/i.test(String(c.costNote || c.costToYou || ''));
-  function costChip(c) {
-    if (certFree(c)) return '<span class="costfree">مجاني بفاوتشر</span>';
-    const cost = c.costToUser != null && c.costToUser !== '' ? c.costToUser : (c.cost || '');
-    const text = typeof cost === 'number' ? 'USD ' + cost : String(cost);
-    return text ? `<span class="costpaid">${esc(text)}</span>` : '';
-  }
   function routeSection(t, steps) {
     const pr = routeProgress(t, steps);
     return `<section class="sec routesec" data-route>
@@ -748,7 +766,6 @@
       <div class="path" style="--fill:${pr.pct}%">
         <i class="pline" aria-hidden="true"></i>
         <i class="pdot" aria-hidden="true"></i>
-        ${(() => { const firstOpen = steps.find(x => !isDone(stepKey(t, x.i))); return firstOpen ? firstOpen.i : -1; })() && ''}
         ${steps.map((s) => {
           const key = stepKey(t, s.i), done = isDone(key);
           const open = steps.find(x => !isDone(stepKey(t, x.i)));
@@ -786,7 +803,7 @@
       <span class="startgo" aria-hidden="true">←</span></a>`;
   }
 
-  function trackPage(id, providerSel) {
+  function trackPage(id, providerSel, section) {
     const t = trackById(id);
     if (!t) return notFound();
     const provs = trackProviders(t);
@@ -795,12 +812,14 @@
     const idn = trackIdentity(t);
     const steps = routeSteps(t);
     const rp = routeProgress(t, steps);
+    const sec = ['certs', 'trainings'].includes(section) ? section : 'route';
+    const kind = groupOf(t).kind;
     const index = String(D.tracks.indexOf(t) + 1).padStart(2, '0');
     const stat1 = steps.length
       ? `<div class="stat"><b data-count="${rp.done}">${rp.done}</b><span>من ${rp.total} خطوة مجانية</span></div>`
       : `<div class="stat"><b data-count="${pr.done}">${pr.done}</b><span>من ${pr.total} شهادة</span></div>`;
     return `<div class="trackpage" data-variant="${idn.variant}" data-motif="${idn.motif}" style="--page-accent:${esc(t.hue || '#b8ed8a')};--hue:${esc(t.hue || '#b8ed8a')}">
-      ${topBar()}${trackTabs(t.id)}
+      ${topBar()}${trackTabs(t.id, kind)}
       <section class="hero signal-hero th th--${idn.variant}${modClass(idn.mod)}" data-track="${esc(t.id)}" style="--page-accent:${esc(t.hue || '#b8ed8a')}">
         <div class="th-motif" aria-hidden="true">${MOTIF_SVG[idn.motif]}</div>
         <div class="th-body">
@@ -811,24 +830,22 @@
             ${stat1}
             <div class="stat"><b data-count="${pr.total}">${pr.total}</b><span>شهادة اختيارية</span></div>
           </div>
-          ${steps.length ? `<div class="th-strip"><span class="sdots" aria-hidden="true">${steps.map((x, k) => `<i class="${isDone(stepKey(t, x.i)) ? 'on' : ''}"></i>`).join('')}</span><span class="slabel">${rp.done} من ${rp.total} خطوة · ${esc([...new Set(steps.map(x => x.provider).filter(Boolean))].join(' · '))}</span></div>` : ''}
+          ${steps.length ? `<div class="th-strip"><span class="sdots" aria-hidden="true">${steps.map(x => `<i class="${isDone(stepKey(t, x.i)) ? 'on' : ''}"></i>`).join('')}</span><span class="slabel">${rp.done} من ${rp.total} خطوة · ${esc([...new Set(steps.map(x => x.provider).filter(Boolean))].join(' · '))}</span></div>` : ''}
         </div>
         <div class="th-meta"><span dir="ltr">TRACK ${index}</span><i aria-hidden="true"></i><span dir="ltr">${esc(idn.label)}</span></div>
       </section>
 
-      ${steps.length ? routeSection(t, steps) : ''}
+      <div class="trackbar">
+        ${providerRail(t, pid, provs, sec)}
+        ${sectionTabs(t, sec, pid, steps.length)}
+      </div>
 
-      <section class="sec certsec">
-        <div class="sechead"><h2>${steps.length ? 'الشهادات (اختياري)' : 'سلم الشهادات'}</h2><span class="scount">${provs.length} مزودين</span></div>
-        <p class="laneled">${steps.length ? 'الشهادة إثبات على اللي اتعلمته، مش لازم تبدأ بيها. اللي ليها فاوتشر بتطلعلك مجانية.' : 'الشهادات مرتبة بالأساسي الأول لكل مزود.'}</p>
-        <div class="prov" role="tablist" aria-label="مزودين الكلاود">${provs.map(p => {
-          const c = scopeFor(t, p).count;
-          return `<button type="button" role="tab" id="provider-${esc(p)}" aria-selected="${p === pid}" aria-controls="provider-scope" data-act="prov" data-track="${esc(t.id)}" data-prov="${esc(p)}">${esc(providerShort(p))} <b>${c}</b></button>`;
-        }).join('')}</div>
-        <div id="provider-scope" class="provscope" role="tabpanel" aria-labelledby="provider-${esc(pid)}">${renderScope(t, pid)}</div>
-      </section>
+      <div class="trackbody" data-sec="${sec}">
+        ${sec === 'route' ? (steps.length ? routeSection(t, steps) : `<div class="empty">مفيش طريق مجاني متسجل للمسار ده لسه.</div>`)
+          : sec === 'certs' ? certsSection(t, pid) : trainingsSection(t, pid)}
+      </div>
 
-      <p class="foot-note">التبويبات بتعرض مزود واحد بس في المرة. لو مزود مش ظاهر في المسار ده، يبقى مفيش له شهادات فيه لسه.</p>
+      <p class="foot-note">المزودين بيحددوا الشهادات والتدريبات. الطريق المجاني فوق مش تابع لمزود.</p>
     </div>`;
   }
 
@@ -934,8 +951,9 @@
     const r = route();
     let html = '';
     if (r.page === 'home') html = home();
-    else if (r.page === 'tracks') html = tracksPage();
-    else if (r.page === 'track') html = trackPage(r.arg, providerByTrack.get(r.arg));
+    else if (r.page === 'tracks') html = tracksPage('career');
+    else if (r.page === 'basics') html = tracksPage('prep');
+    else if (r.page === 'track') html = trackPage(r.arg, providerByTrack.get(r.arg), r.sub);
     else if (r.page === 'jobs') html = jobsPage(jfilter === 'fit' && !activeProfile() ? 'all' : jfilter);
     else if (r.page === 'profile') html = profilePage();
     else if (r.page === 'vouchers') html = vouchersPage(vfilter, vprov);
@@ -950,7 +968,7 @@
   }
 
   function tabs(r) {
-    const on = p => (r.page === p || (p === 'tracks' && r.page === 'track') || (p === 'jobs' && r.page === 'profile')) ? 'aria-current="page"' : '';
+    const on = p => (r.page === p || (p === 'tracks' && (r.page === 'track' || r.page === 'basics')) || (p === 'jobs' && r.page === 'profile')) ? 'aria-current="page"' : '';
     const ico = {
       home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>',
       tracks: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
@@ -972,20 +990,11 @@
     const act = el.dataset.act;
     if (act === 'prov') {
       const trackId = el.dataset.track, pid = el.dataset.prov;
-      const t = trackById(trackId);
-      const scope = document.getElementById('provider-scope');
-      if (!t || !scope) return;
+      if (!trackById(trackId)) return;
       providerByTrack.set(trackId, pid);
-      scope.innerHTML = renderScope(t, pid);
-      scope.setAttribute('aria-labelledby', 'provider-' + pid);
-      scope.classList.remove('swap');
-      void scope.offsetWidth;
-      scope.classList.add('swap');
-      el.closest('.prov')?.querySelectorAll('button[data-act="prov"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.prov === pid)));
-      el.focus({ preventScroll: true });
-      motionSetup();
-      const box = scope.getBoundingClientRect();
-      if (box.top < 80) window.scrollTo({ top: window.scrollY + box.top - 132, behavior: reduced() ? 'auto' : 'smooth' });
+      const y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
       return;
     }
     if (act === 'goto') {
