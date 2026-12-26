@@ -238,7 +238,143 @@
     <circle class="signal-node" cx="111" cy="47" r="5"/><circle class="signal-node" cx="146" cy="48" r="2.5"/>
     </svg>`;
 
-  /* ---------- views ---------- */
+
+  /* ---------- per-track identity ---------- */
+  const MOTIF_RULES = [
+    ['shield', /secur|أمن|تأمين|cyber|pentest|devsecops/i],
+    ['neural', /(^|[^a-z])(ai|ml)([^a-z]|$)|machine learning|ذكاء|genai|aiml/i],
+    ['lattice', /data|بيانات|analytic|warehouse/i],
+    ['cubes', /container|kubernet|k8s|docker|حاوي/i],
+    ['pipeline', /devops|platform|sre|ci.?cd|أتمتة/i],
+    ['terminal', /linux|network|شبك|لينكس|sysadmin|operations|infra/i],
+    ['blueprint', /architect|معمار|solution design/i],
+    ['compass', /found|أساس|intro|start|بداية|core|fundamental/i]
+  ];
+  const MOTIF_ORDER = ['compass', 'terminal', 'cubes', 'pipeline', 'shield', 'lattice', 'neural', 'blueprint'];
+  const MOTIF_META = {
+    compass: { label: 'COMPASS', variant: 'orbit' },
+    terminal: { label: 'TERMINAL', variant: 'band' },
+    cubes: { label: 'STACK', variant: 'grid' },
+    pipeline: { label: 'PIPELINE', variant: 'band', mod: 'foot' },
+    shield: { label: 'SHIELD', variant: 'side' },
+    lattice: { label: 'LATTICE', variant: 'grid', mod: 'flip' },
+    neural: { label: 'NEURAL', variant: 'side', mod: 'flip' },
+    blueprint: { label: 'BLUEPRINT', variant: 'orbit', mod: 'flip' }
+  };
+  const dot = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r || 1.6}" class="node"/>`;
+  const MOTIF_SVG = {
+    compass: `<svg viewBox="0 0 120 120" class="motif motif--compass" aria-hidden="true">
+      <circle cx="60" cy="60" r="46" class="ring"/><circle cx="60" cy="60" r="29" class="ring ring--2"/>
+      <path class="tick" d="M60 6v9M60 105v9M6 60h9M105 60h9M22 22l6 6M92 92l6 6M98 22l-6 6M28 92l-6 6"/>
+      <path class="needle" d="M60 26 70 60 60 94 50 60Z"/>${dot(60, 60, 2.6)}</svg>`,
+    terminal: `<svg viewBox="0 0 120 120" class="motif motif--terminal" aria-hidden="true">
+      <rect x="12" y="24" width="96" height="72" rx="9" class="frame"/>
+      <path class="line" d="M12 39h96"/>${dot(22, 32, 2.2)}${dot(31, 32, 2.2)}${dot(40, 32, 2.2)}
+      <path class="prompt" d="M28 55l11 9-11 9"/><path class="line" d="M48 73h26"/>
+      <rect x="81" y="67" width="11" height="11" rx="1.5" class="cursor"/></svg>`,
+    cubes: `<svg viewBox="0 0 120 120" class="motif motif--cubes" aria-hidden="true">
+      <path class="frame" d="M60 50l27 15v27L60 107 33 92V65Z"/>
+      <path class="line" d="M33 65l27 15 27-15M60 80v27"/>
+      <path class="frame ghost" d="M60 28l27 15v19L60 77 33 62V43Z"/>
+      <path class="line ghost" d="M33 43l27 15 27-15"/>
+      <path class="frame ghost2" d="M60 8l20 11v13L60 43 40 32V19Z"/></svg>`,
+    pipeline: `<svg viewBox="0 0 120 120" class="motif motif--pipeline" aria-hidden="true">
+      <path class="flow" d="M10 60h20l10-18 12 36 10-18h18"/>
+      <path class="arrow" d="M86 40l14 20-14 20"/>
+      ${dot(10, 60, 3.4)}${dot(60, 60, 3.4)}${dot(86, 60, 2.6)}
+      <path class="line ghost" d="M12 92h96"/></svg>`,
+    shield: `<svg viewBox="0 0 120 120" class="motif motif--shield" aria-hidden="true">
+      <path class="frame" d="M60 8l36 13v31c0 23-15 38-36 48C39 90 24 75 24 52V21Z"/>
+      <path class="line" d="M60 30l22 8v17c0 14-9 24-22 31-13-7-22-17-22-31V38Z"/>
+      <circle cx="60" cy="57" r="15" class="ring"/><path class="sweep" d="M60 57V42a15 15 0 0 1 13 7.5Z"/>${dot(60, 57, 2.4)}</svg>`,
+    lattice: `<svg viewBox="0 0 120 120" class="motif motif--lattice" aria-hidden="true">
+      <g class="dots">${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4, 5].map(c => dot(18 + c * 17, 20 + r * 12, 1.2)).join('')).join('')}</g>
+      <path class="line" d="M14 96h92"/>
+      <rect class="bar" x="24" y="70" width="13" height="26" rx="2"/><rect class="bar" x="45" y="56" width="13" height="40" rx="2"/>
+      <rect class="bar" x="66" y="40" width="13" height="56" rx="2"/><rect class="bar" x="87" y="62" width="13" height="34" rx="2"/>
+      <path class="trend" d="M30 70 51 56 72 40 93 62"/></svg>`,
+    neural: `<svg viewBox="0 0 120 120" class="motif motif--neural" aria-hidden="true">
+      <path class="edge" d="M28 32 60 60 92 30M28 88 60 60 92 90M60 60V20M60 60v40M28 32v56M92 30v60"/>
+      ${dot(28, 32, 4.4)}${dot(28, 88, 4.4)}${dot(60, 20, 4.4)}${dot(60, 60, 6)}${dot(92, 30, 4.4)}${dot(92, 90, 4.4)}${dot(60, 100, 4.4)}</svg>`,
+    blueprint: `<svg viewBox="0 0 120 120" class="motif motif--blueprint" aria-hidden="true">
+      <path class="frame" d="M16 98V32h42v66M58 58h46v40H58"/>
+      <path class="line" d="M16 32l14-12h42v12M58 58l10-8h36v8"/>
+      <path class="line dash" d="M16 46h42M58 72h46M16 74h42"/>
+      <path class="dim" d="M20 106h34M62 106h38"/></svg>`
+  };
+  function trackIdentity(t) {
+    const text = [t.id, t.en, t.name].filter(Boolean).join(' ');
+    let motif = '';
+    for (const [key, re] of MOTIF_RULES) if (re.test(text)) { motif = key; break; }
+    if (!motif) {
+      let h = 0; const seed = String(t.id || t.name || '');
+      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+      motif = MOTIF_ORDER[h % MOTIF_ORDER.length];
+    }
+    const meta = MOTIF_META[motif];
+    return { motif, variant: meta.variant, mod: meta.mod || '', label: meta.label };
+  }
+
+  /* ---------- provider scoping: a track shows one provider at a time ---------- */
+  const providerNameOf = pid => (P[pid] ? P[pid].name : pid);
+  const providerShort = pid => (P[pid] ? P[pid].short : pid);
+  function trackProviders(t) {
+    const seen = new Set();
+    Object.keys(t.ladder || {}).forEach(p => { if ((t.ladder[p] || []).length) seen.add(p); });
+    (t.lanes || []).forEach(l => Object.keys(l.ladder || {}).forEach(p => { if ((l.ladder[p] || []).length) seen.add(p); }));
+    return D.providers.map(p => p.id).filter(id => seen.has(id)).concat([...seen].filter(id => !P[id]));
+  }
+  function certStep(c, key, i) {
+    const done = isDone(key);
+    return `<div class="step ${done ? 'done' : ''}"><div class="num">${done ? '✓' : i + 1}</div>
+      <div class="cert"><h4>${esc(c.name)}</h4>
+        ${c.code ? `<div class="code">${esc(c.code)}</div>` : ''}
+        <p>${esc(c.note || '')}</p>
+        <div class="foot"><span class="cost">${esc(c.cost || '')}</span><span class="lvl">${esc(c.level || '')}</span>
+          <a class="go" href="${esc(c.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
+        <div class="certbtns">
+          <button data-act="done" data-key="${esc(key)}" data-on="${done ? 1 : 0}">${done ? 'خلصتها ✓' : 'خلصتها'}</button>
+          <button data-act="saved" data-key="${esc(key)}" data-on="${saves[key] ? 1 : 0}">${saves[key] ? 'محفوظة ★' : 'حفظ'}</button>
+        </div></div></div>`;
+  }
+  const providerAllows = (item, pid) => !Array.isArray(item.providers) || !item.providers.length || item.providers.includes(pid);
+  function trainingCard(tr) {
+    return `<div class="cert" style="margin-bottom:9px">
+      <h4>${esc(tr.title)}</h4>
+      <div class="code">${esc(tr.provider)}${tr.level ? ' · ' + esc(tr.level) : ''}${tr.length ? ' · ' + esc(tr.length) : ''}${tr.released ? ' · جديد ' + esc(tr.released) : ''}</div>
+      <p>${esc(tr.note || '')}</p>
+      <div class="foot"><span class="cost">${esc(tr.cost || '')}</span><a class="go" href="${esc(tr.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
+    </div>`;
+  }
+  function scopeFor(t, pid) {
+    const list = (t.ladder && t.ladder[pid]) || [];
+    const lanes = (t.lanes || []).map(l => ({
+      lane: l,
+      list: (l.ladder && l.ladder[pid]) || [],
+      trainings: (l.trainings || []).filter(tr => providerAllows(tr, pid))
+    })).filter(x => x.list.length || x.trainings.length);
+    const trainings = (t.trainings || []).filter(tr => providerAllows(tr, pid));
+    const vouchersFor = vouchers.filter(v => v.provider === pid && v.status !== 'closed');
+    return { list, lanes, trainings, vouchersFor, count: list.length + lanes.reduce((n, x) => n + x.list.length, 0) };
+  }
+  function renderScope(t, pid) {
+    const { list, lanes, trainings, vouchersFor, count } = scopeFor(t, pid);
+    const name = providerNameOf(pid);
+    if (!count && !trainings.length && !lanes.length) return `<section class="sec"><div class="sechead"><h2>سلم ${esc(name)}</h2></div>
+      <div class="empty">مفيش شهادات ${esc(name)} في المسار ده لسه.</div></section>`;
+    return `${list.length ? `<section class="sec"><div class="sechead"><h2>سلم ${esc(name)}</h2><span class="scount">${list.length} شهادة</span></div>
+        <div class="ladder">${list.map((c, i) => certStep(c, t.id + '|' + pid + '|' + c.name, i)).join('')}</div></section>` : ''}
+      ${lanes.map(({ lane, list: items, trainings: laneTrainings }) => `<section class="sec lane"><div class="sechead"><h2>${esc(lane.name)}</h2><span class="scount">${items.length ? items.length + ' شهادة · ' : ''}${esc(name)}</span></div>
+        ${lane.tagline ? `<p class="laneled">${esc(lane.tagline)}</p>` : ''}
+        ${items.length ? `<div class="ladder">${items.map((c, i) => certStep(c, t.id + '|' + lane.id + '|' + pid + '|' + c.name, i)).join('')}</div>` : ''}
+        ${laneTrainings.length ? `<div class="trainwrap">${laneTrainings.map(trainingCard).join('')}</div>` : ''}</section>`).join('')}
+      ${trainings.length ? `<section class="sec"><div class="sechead"><h2>تدريبات المسار</h2><span class="scount">منصات تعلّم</span></div>
+        <p class="laneled">كورسات على منصات زي Coursera وManara وTryHackMe، مش شهادات مزود كلاود.</p>
+        <div class="trainwrap">${trainings.map(trainingCard).join('')}</div></section>` : ''}
+      ${vouchersFor.length ? `<section class="sec"><div class="sechead"><h2>فاوتشرز ${esc(providerShort(pid))}</h2><a href="#/vouchers">الكل</a></div>
+        ${vouchersFor.slice(0, 2).map(voucherCard).join('')}</section>` : ''}`;
+  }
+
   function topBar(title) {
     return `<header class="top">
       <a class="brand" href="#/" aria-label="Cloud Tracks، الرئيسية"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 23h5l5-7 4 1 6-9"/><circle cx="26" cy="8" r="2"/></svg></span><div><b dir="ltr">${esc(title || 'CLOUD TRACKS')}</b><span>مسارات الكلاود</span></div></a>
@@ -289,13 +425,15 @@
   function trackCard(t) {
     const pr = trackProgress(t);
     const provs = Object.keys(t.ladder || {});
-    return `<a class="tcard" href="#/track/${t.id}" style="--hue:${t.hue}">
+    const idn = trackIdentity(t);
+    return `<a class="tcard" href="#/track/${t.id}" data-variant="${idn.variant}${idn.mod ? ' th--' + idn.mod : ''}" style="--hue:${esc(t.hue)}">
+      <span class="tcard-motif" aria-hidden="true">${MOTIF_SVG[idn.motif]}</span>
       <div class="row"><div><h3>${esc(t.name)}</h3><div class="en">${esc(t.en)}</div></div></div>
       <p class="sum">${esc(t.tagline)}</p>
       <div class="bar">${provs.map(p => `<span class="pill">${esc(P[p] ? P[p].short : p)}</span>`).join('')}
         <span class="pill hue">${pr.done}/${pr.total}</span></div>
       ${nextStep(t) ? `<div class="next">الخطوة اللي بعدك: ${esc(nextStep(t))}</div>` : ''}
-      <div class="prog"><i style="width:${pr.pct}%"></i></div>
+      <div class="prog"><i data-w="${pr.pct}" style="width:${pr.pct}%"></i></div>
     </a>`;
   }
 
@@ -321,78 +459,36 @@
   function trackPage(id, providerSel) {
     const t = trackById(id);
     if (!t) return notFound();
-    const ladder = t.ladder || {};
-    const available = Object.keys(ladder).filter(p => ladder[p]?.length);
-    const provs = [...new Set([...D.providers.map(p => p.id), ...Object.keys(ladder)])];
-    const pid = provs.includes(providerSel) ? providerSel : (available[0] || provs[0]);
-    const providerName = P[pid]?.name || pid;
-    const list = ladder[pid] || [];
+    const provs = trackProviders(t);
+    const pid = provs.includes(providerSel) ? providerSel : provs[0];
     const pr = trackProgress(t);
-    return topBar() + trackTabs(t.id) + `<section class="hero signal-hero section-hero" style="--page-accent:${t.hue}">
-        ${SIGNAL}<span class="kicker" dir="ltr"><i></i> ${esc(t.en)}</span>
-        <h1>${esc(t.name)}</h1>
-        <p class="lede">${esc(t.tagline)}</p>
-        <div class="stats"><div class="stat"><b>${pr.done}/${pr.total}</b><span>شهادات خلصتها</span></div>
-          <div class="stat"><b>${available.length}</b><span>مزودين</span></div></div>
+    const idn = trackIdentity(t);
+    const index = String(D.tracks.indexOf(t) + 1).padStart(2, '0');
+    return `<div class="trackpage" data-variant="${idn.variant}" data-motif="${idn.motif}" style="--page-accent:${esc(t.hue || '#b8ed8a')};--hue:${esc(t.hue || '#b8ed8a')}">
+      ${topBar()}${trackTabs(t.id)}
+      <section class="hero signal-hero th th--${idn.variant}${idn.mod ? ' th--' + idn.mod : ''}" data-track="${esc(t.id)}" style="--page-accent:${esc(t.hue || '#b8ed8a')}">
+        <div class="th-motif" aria-hidden="true">${MOTIF_SVG[idn.motif]}</div>
+        <div class="th-body">
+          <span class="kicker" dir="ltr"><i></i> ${esc(t.en || '')}</span>
+          <h1>${esc(t.name)}</h1>
+          <p class="lede">${esc(t.tagline || '')}</p>
+          <div class="stats">
+            <div class="stat"><b data-count="${pr.done}">${pr.done}</b><span>من ${pr.total} شهادة</span></div>
+            <div class="stat"><b data-count="${provs.length}">${provs.length}</b><span>مزودين في المسار</span></div>
+          </div>
+        </div>
+        <div class="th-meta"><span dir="ltr">TRACK ${index}</span><i aria-hidden="true"></i><span dir="ltr">${esc(idn.label)}</span></div>
       </section>
 
-      <div class="prov" role="tablist" aria-label="مزودين الكلاود" style="--hue:${t.hue}">${provs.map(p => `<button type="button" role="tab" id="provider-${esc(p)}" aria-selected="${p === pid}" aria-controls="provider-ladder" data-act="prov" data-track="${t.id}" data-prov="${esc(p)}">${esc(P[p]?.name || p)}</button>`).join('')}</div>
+      <div class="prov" role="tablist" aria-label="مزودين الكلاود">${provs.map(p => {
+        const c = scopeFor(t, p).count;
+        return `<button type="button" role="tab" id="provider-${esc(p)}" aria-selected="${p === pid}" aria-controls="provider-scope" data-act="prov" data-track="${esc(t.id)}" data-prov="${esc(p)}">${esc(providerShort(p))} <b>${c}</b></button>`;
+      }).join('')}</div>
 
-      <section class="sec" id="provider-ladder" role="tabpanel" aria-labelledby="provider-${esc(pid)}" style="--hue:${t.hue};margin-top:6px"><div class="sechead"><h2>سلم ${esc(providerName)}</h2><span style="font-size:11.5px;color:var(--muted)">${list.length} شهادة</span></div>
-        <div class="ladder">${list.map((c, i) => {
-          const key = t.id + '|' + pid + '|' + c.name;
-          const done = isDone(key);
-          return `<div class="step ${done ? 'done' : ''}"><div class="num">${done ? '✓' : i + 1}</div>
-            <div class="cert"><h4>${esc(c.name)}</h4>
-              ${c.code ? `<div class="code">${esc(c.code)}</div>` : ''}
-              <p>${esc(c.note || '')}</p>
-              <div class="foot"><span class="cost">${esc(c.cost || '')}</span><span class="lvl">${esc(c.level || '')}</span>
-                <a class="go" href="${esc(c.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
-              <div class="certbtns">
-                <button data-act="done" data-key="${esc(key)}" data-on="${done ? 1 : 0}">${done ? 'خلصتها ✓' : 'خلصتها'}</button>
-                <button data-act="saved" data-key="${esc(key)}" data-on="${saves[key] ? 1 : 0}">${saves[key] ? 'محفوظة ★' : 'حفظ'}</button>
-              </div>
-            </div></div>`;
-        }).join('') || '<div class="empty">مفيش شهادات للمزود ده في المسار ده.</div>'}</div></section>
+      <div id="provider-scope" class="provscope" role="tabpanel" aria-labelledby="provider-${esc(pid)}">${renderScope(t, pid)}</div>
 
-      <section class="sec"><div class="sechead"><h2>تدريبات المسار</h2></div>
-        ${(t.trainings || []).map(tr => `<div class="cert" style="margin-bottom:9px">
-          <h4>${esc(tr.title)}</h4>
-          <div class="code">${esc(tr.provider)}${tr.level ? ' · ' + esc(tr.level) : ''}${tr.length ? ' · ' + esc(tr.length) : ''}${tr.released ? ' · جديد ' + esc(tr.released) : ''}</div>
-          <p>${esc(tr.note || '')}</p>
-          <div class="foot"><span class="cost">${esc(tr.cost || '')}</span><a class="go" href="${esc(tr.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
-        </div>`).join('') || '<div class="empty">مفيش تدريبات مسجلة للمسار ده بعد.</div>'}
-      </section>
-
-      ${(t.lanes || []).map(l => `<section class="sec" style="--hue:${t.hue}">
-        <div class="sechead"><h2>${esc(l.name)}</h2><span style="font-size:11.5px;color:var(--muted)">مسار فرعي</span></div>
-        <p style="font-size:13px;color:var(--muted);margin:0 0 12px">${esc(l.tagline || '')}</p>
-        ${Object.keys(l.ladder || {}).map(pid => `<div class="code" style="margin:10px 0 6px">سلم ${esc(P[pid] ? P[pid].name : pid)}</div>
-          <div class="ladder">${(l.ladder[pid] || []).map((c, i) => {
-            const key = t.id + '|' + l.id + '|' + pid + '|' + c.name;
-            const done = isDone(key);
-            return `<div class="step ${done ? 'done' : ''}"><div class="num">${done ? '✓' : i + 1}</div>
-              <div class="cert"><h4>${esc(c.name)}</h4>
-                ${c.code ? `<div class="code">${esc(c.code)}</div>` : ''}
-                <p>${esc(c.note || '')}</p>
-                <div class="foot"><span class="cost">${esc(c.cost || '')}</span><span class="lvl">${esc(c.level || '')}</span>
-                  <a class="go" href="${esc(c.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
-                <div class="certbtns">
-                  <button data-act="done" data-key="${esc(key)}" data-on="${done ? 1 : 0}">${done ? 'خلصتها ✓' : 'خلصتها'}</button>
-                  <button data-act="saved" data-key="${esc(key)}" data-on="${saves[key] ? 1 : 0}">${saves[key] ? 'محفوظة ★' : 'حفظ'}</button>
-                </div>
-              </div></div>`;
-          }).join('') || '<div class="empty">مفيش شهادات في المسار الفرعي ده.</div>'}</div>`).join('')}
-        ${(l.trainings || []).map(tr => `<div class="cert" style="margin-bottom:9px">
-          <h4>${esc(tr.title)}</h4>
-          <div class="code">${esc(tr.provider)}${tr.level ? ' · ' + esc(tr.level) : ''}${tr.length ? ' · ' + esc(tr.length) : ''}</div>
-          <p>${esc(tr.note || '')}</p>
-          <div class="foot"><span class="cost">${esc(tr.cost || '')}</span><a class="go" href="${esc(tr.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
-        </div>`).join('')}
-      </section>`).join('')}
-
-      <section class="sec"><div class="sechead"><h2>فاوتشرز تنفعك</h2><a href="#/vouchers">الكل</a></div>
-        ${vouchers.filter(v => v.status !== 'closed').slice(0, 2).map(v => voucherCard(v)).join('')}</section>`;
+      <p class="foot-note">التبويبات بتعرض مزود واحد بس في المرة. لو مزود مش ظاهر في المسار ده، يبقى مفيش له شهادات فيه لسه.</p>
+    </div>`;
   }
 
   function vouchersPage(filter, provFilter) {
@@ -498,7 +594,7 @@
     let html = '';
     if (r.page === 'home') html = home();
     else if (r.page === 'tracks' || r.page === 'track') {
-      const id = r.page === 'tracks' ? D.tracks[0].id : r.arg;
+      const id = r.page === 'tracks' ? (D.tracks[0] || {}).id : r.arg;
       html = trackPage(id, providerByTrack.get(id));
     }
     else if (r.page === 'jobs') html = jobsPage(jfilter === 'fit' && !activeProfile() ? 'all' : jfilter);
@@ -511,6 +607,7 @@
     document.getElementById('app').innerHTML = html;
     document.getElementById('tabbar').innerHTML = tabs(r);
     window.scrollTo(0, 0);
+    motionSetup();
   }
 
   function tabs(r) {
@@ -535,14 +632,21 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'prov') {
-      providerByTrack.set(el.dataset.track, el.dataset.prov);
-      const scrollY = window.scrollY;
-      const selector = '.ttabs, .prov';
-      const scrollLeft = [...document.querySelectorAll(selector)].map(strip => strip.scrollLeft);
-      render();
-      document.querySelectorAll(selector).forEach((strip, i) => { strip.scrollLeft = scrollLeft[i]; });
-      window.scrollTo(0, scrollY);
-      document.getElementById(`provider-${el.dataset.prov}`)?.focus({preventScroll: true});
+      const trackId = el.dataset.track, pid = el.dataset.prov;
+      const t = trackById(trackId);
+      const scope = document.getElementById('provider-scope');
+      if (!t || !scope) return;
+      providerByTrack.set(trackId, pid);
+      scope.innerHTML = renderScope(t, pid);
+      scope.setAttribute('aria-labelledby', 'provider-' + pid);
+      scope.classList.remove('swap');
+      void scope.offsetWidth;
+      scope.classList.add('swap');
+      el.closest('.prov')?.querySelectorAll('button[data-act="prov"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.prov === pid)));
+      el.focus({ preventScroll: true });
+      motionSetup();
+      const box = scope.getBoundingClientRect();
+      if (box.top < 80) window.scrollTo({ top: window.scrollY + box.top - 132, behavior: reduced() ? 'auto' : 'smooth' });
       return;
     }
     if (act === 'profile-save') {
@@ -670,6 +774,95 @@
       rd.readAsText(f);
     };
     el.onclick = e => { if (e.target === el) el.hidden = true; };
+  }
+
+  /* ---------- motion ---------- */
+  const RM_QUERY = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const reduced = () => !!(RM_QUERY && RM_QUERY.matches);
+  let revealObserver = null;
+  let parallaxBound = false;
+
+  function countUp(el) {
+    const target = Number(el.dataset.count || 0);
+    if (!Number.isFinite(target) || target < 0) return;
+    if (reduced() || target === 0) { el.textContent = String(target); return; }
+    const started = performance.now(), span = 640;
+    const tick = now => {
+      const p = Math.min(1, (now - started) / span);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick); else el.textContent = String(target);
+    };
+    el.textContent = '0';
+    requestAnimationFrame(tick);
+  }
+
+  function motionSetup() {
+    const app = document.getElementById('app');
+    if (app && !reduced()) {
+      app.classList.remove('screen-in');
+      void app.offsetWidth;
+      app.classList.add('screen-in');
+    }
+    document.querySelectorAll('[data-count]').forEach(countUp);
+
+    document.querySelectorAll('.prog i[data-w]').forEach(el => {
+      const w = el.dataset.w + '%';
+      if (reduced()) { el.style.width = w; return; }
+      el.style.width = '0%';
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = w; }));
+    });
+
+    const activeTab = document.querySelector('.ttabs a[aria-selected="true"]');
+    if (activeTab) {
+      const strip = activeTab.parentElement;
+      const a = activeTab.getBoundingClientRect(), b = strip.getBoundingClientRect();
+      if (a.left < b.left || a.right > b.right) activeTab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'auto' });
+    }
+
+    if (revealObserver) revealObserver.disconnect();
+    const items = [...document.querySelectorAll('.tcard,.cert,.step,.vcard,.jcard,.rev')];
+    if (reduced() || !('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('in')); }
+    else {
+      revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+      items.forEach(el => {
+        const i = [...el.parentElement.children].indexOf(el);
+        el.style.setProperty('--i', String(Math.min(Math.max(i, 0), 6)));
+        el.classList.add('reveal');
+        revealObserver.observe(el);
+      });
+    }
+    bindParallax();
+  }
+
+  function bindParallax() {
+    if (parallaxBound) return;
+    parallaxBound = true;
+    let raf = 0;
+    const hero = () => document.querySelector('.th');
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const el = hero();
+        if (!el || reduced()) return;
+        el.style.setProperty('--par', (Math.min(window.scrollY, 320) * -0.055).toFixed(2) + 'px');
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('pointermove', event => {
+      const el = hero();
+      if (!el || reduced() || event.pointerType === 'touch') return;
+      const box = el.getBoundingClientRect();
+      if (event.clientY < box.top - 60 || event.clientY > box.bottom + 60) return;
+      el.style.setProperty('--mx', ((((event.clientX - box.left) / Math.max(box.width, 1)) - .5) * 12).toFixed(2) + 'px');
+      el.style.setProperty('--my', ((((event.clientY - box.top) / Math.max(box.height, 1)) - .5) * 8).toFixed(2) + 'px');
+    }, { passive: true });
   }
 
   /* ---------- boot ---------- */
