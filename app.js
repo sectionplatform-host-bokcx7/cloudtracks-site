@@ -692,7 +692,7 @@
       <span class="mn-arrow" aria-hidden="true">←</span>
     </a>`;
   }
-  function mapBlock(limit, kind) {
+  function mapBlock(limit, kind, skipHead) {
     const all = groupedTracks();
     const gs = kind ? all.filter(g => g.kind === kind) : all;
     const total = gs.reduce((n, g) => n + g.tracks.length, 0);
@@ -703,10 +703,10 @@
         const list = limit ? g.tracks.slice(0, Math.max(1, limit - shown)) : g.tracks;
         shown += list.length;
         if (!list.length) return '';
-        return `<div class="mapgroup mapgroup--${g.kind}">
+        return `${skipHead ? '' : `<div class="mapgroup mapgroup--${g.kind}">
           <span class="mapdot" aria-hidden="true"></span>
           <span class="mg-label"><b>${esc(g.label)}<em>${g.tracks.length}</em></b><span>${esc(g.sub)}</span></span>
-        </div>${list.map(t => mapNode(t, g.kind)).join('')}`;
+        </div>`}${list.map(t => mapNode(t, g.kind)).join('')}`;
       }).join('')}
       ${limit && shown < total ? `<a class="mapmore" href="#/tracks">الخريطة كاملة · ${total} مسار <span aria-hidden="true">←</span></a>` : ''}
     </div>`;
@@ -720,7 +720,7 @@
       <div class="signal-content">
         <span class="kicker" dir="ltr"><i></i> ${isPrep ? 'START HERE' : 'THE CLOUD MAP'}</span>
         <h1>${esc(g ? g.label : 'الخريطة')}</h1>
-        <p class="lede">${esc(g ? g.sub : '')} ${total} ${isPrep ? 'موضوع' : 'مسار'}.</p>
+        <p class="lede">${esc(g ? g.sub : '')}</p>
       </div>
       <div class="groupnav">
         <a href="#/basics" aria-selected="${isPrep}">الأساسيات</a>
@@ -728,7 +728,7 @@
       </div>
     </section>
     ${isPrep ? '' : startCard()}
-    ${mapBlock(0, kind)}
+    ${mapBlock(0, kind, true)}
     <p class="foot-note">جوه كل مسار: الطريق المجاني، الشهادات الاختيارية، والتدريبات.</p>`;
   }
 
