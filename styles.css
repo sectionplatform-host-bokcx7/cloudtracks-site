@@ -861,10 +861,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 
 /* ---------- living background (route + heroes) ---------- */
 .signal-hero::before,.signal-hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit}
-.signal-hero::before{background-image:linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);background-size:20px 20px;inset:-40px;opacity:.75;animation:ct-grid-drift 22s linear infinite}
-.signal-hero::after{background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--page-accent) 26%,transparent) 48%,transparent 100%);height:52%;inset:auto 0 auto 0;opacity:.55;animation:ct-scan 11s cubic-bezier(.45,0,.55,1) infinite}
+.signal-hero::before{background-image:linear-gradient(90deg,color-mix(in srgb,var(--page-accent) 16%,transparent) 1px,transparent 1px),linear-gradient(color-mix(in srgb,var(--page-accent) 16%,transparent) 1px,transparent 1px);background-size:20px 20px;inset:-40px;opacity:.7;animation:ct-grid-drift 13s linear infinite,ct-glow 9s ease-in-out infinite}
+.signal-hero::after{background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--page-accent) 18%,transparent) 38%,color-mix(in srgb,var(--page-accent) 52%,transparent) 50%,color-mix(in srgb,var(--page-accent) 18%,transparent) 62%,transparent 100%);height:62%;inset:auto 0 auto 0;opacity:.85;animation:ct-scan 7.5s cubic-bezier(.4,0,.6,1) infinite}
 @keyframes ct-grid-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-20px,-20px,0)}}
-@keyframes ct-scan{0%{transform:translate3d(0,-60%,0)}100%{transform:translate3d(0,220%,0)}}
+@keyframes ct-glow{0%,100%{opacity:.45}50%{opacity:.9}}
+@keyframes ct-scan{0%{transform:translate3d(0,-70%,0)}100%{transform:translate3d(0,230%,0)}}
 .routesec{position:relative;isolation:isolate}
 .routesec::before{content:"";position:absolute;inset:-14px -10px -10px;z-index:-1;pointer-events:none;border-radius:18px;
   background-image:linear-gradient(90deg,color-mix(in srgb,var(--hue) 7%,transparent) 1px,transparent 1px),linear-gradient(color-mix(in srgb,var(--hue) 7%,transparent) 1px,transparent 1px);
@@ -883,9 +884,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 }
 @keyframes ct-step-in{from{opacity:0;transform:translate3d(0,7px,0)}to{opacity:1;transform:none}}
 @keyframes ct-now{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hue) 45%,transparent)}50%{box-shadow:0 0 0 7px transparent}}
+/* the ambient background stays alive for everyone: slower and softer under reduced motion,
+   while anything that moves content stays off */
 @media (prefers-reduced-motion: reduce){
-  .signal-hero::before,.signal-hero::after,.routesec::before{animation:none}
-  .signal-hero::after{display:none}
+  .signal-hero::before{animation-duration:70s,22s;opacity:.5}
+  .signal-hero::after{animation-duration:26s;opacity:.45}
+  .routesec::before{animation-duration:110s;opacity:.35}
   .pstep,.pstep.now .pnum{animation:none}
 }
 
