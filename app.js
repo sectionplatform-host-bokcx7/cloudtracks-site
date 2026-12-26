@@ -984,6 +984,67 @@
 
   function notFound() { return topBar() + '<div class="empty">الصفحة مش موجودة.</div>'; }
 
+  /* ---------- ambient background ---------- */
+  function ambHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function ambRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  let ambSeq = 0;
+  function ambHex(cx, cy, r) {
+    let d = '';
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+    }
+    return d + 'Z';
+  }
+  function ambientLayer(seed, hue, small) {
+    const rnd = ambRng(ambHash(seed));
+    const n = ++ambSeq, W = 1200, H = 420;
+    const pick = (a, b) => a + rnd() * (b - a);
+    const grads = [], orbs = [];
+    const orbCount = small ? 2 : 3;
+    for (let i = 0; i < orbCount; i++) {
+      grads.push(`<radialGradient id="amb-g${n}-${i}"><stop offset="0" stop-color="${hue}" stop-opacity="${(0.62 - i * 0.14).toFixed(2)}"/><stop offset="1" stop-color="${hue}" stop-opacity="0"/></radialGradient>`);
+      orbs.push(`<circle class="amb-orb" cx="${pick(0.08, 0.92) * W | 0}" cy="${pick(0.1, 0.9) * H | 0}" r="${(small ? pick(90, 180) : pick(150, 290)) | 0}" fill="url(#amb-g${n}-${i})" style="--dx:${pick(-70, 70) | 0}px;--dy:${pick(-44, 44) | 0}px;animation-duration:${pick(17, 33).toFixed(1)}s;animation-delay:${(-pick(0, 22)).toFixed(1)}s"/>`);
+    }
+    const hx = pick(0.1, 0.9) * W, hy = pick(0.15, 0.85) * H, hr = pick(38, 74);
+    const ringX = pick(0.1, 0.9) * W, ringY = pick(0.15, 0.85) * H, ringR = pick(46, 96);
+    const dotX = pick(0.1, 0.9) * W, dotY = pick(0.15, 0.85) * H, dotR = pick(30, 64);
+    const shapes = `
+      <g class="amb-shape" style="--dx:${pick(-46, 46) | 0}px;--dy:${pick(-30, 30) | 0}px;animation-duration:${pick(24, 40).toFixed(1)}s;animation-delay:${(-pick(0, 16)).toFixed(1)}s">
+        <path class="amb-hex" d="${ambHex(hx, hy, hr)}"/></g>
+      <g class="amb-spin" style="transform-origin:${ringX.toFixed(0)}px ${ringY.toFixed(0)}px;animation-duration:${pick(46, 80).toFixed(1)}s;animation-delay:${(-pick(0, 30)).toFixed(1)}s">
+        <circle class="amb-ring" cx="${ringX.toFixed(0)}" cy="${ringY.toFixed(0)}" r="${ringR.toFixed(0)}"/></g>
+      <g class="amb-spin amb-spin--rev" style="transform-origin:${dotX.toFixed(0)}px ${dotY.toFixed(0)}px;animation-duration:${pick(34, 62).toFixed(1)}s;animation-delay:${(-pick(0, 24)).toFixed(1)}s">
+        <circle class="amb-dots" cx="${dotX.toFixed(0)}" cy="${dotY.toFixed(0)}" r="${dotR.toFixed(0)}"/></g>
+      <g class="amb-shape amb-shape--deep" style="--dx:${pick(-30, 30) | 0}px;--dy:${pick(-20, 20) | 0}px;animation-duration:${pick(30, 46).toFixed(1)}s">
+        <path class="amb-hex amb-hex--deep" d="${ambHex(pick(0.1, 0.9) * W, pick(0.15, 0.85) * H, pick(70, 120))}"/></g>`;
+    const nodes = [], links = [];
+    const count = small ? 5 : 8;
+    const pts = [];
+    for (let i = 0; i < count; i++) {
+      const x = pick(0.06, 0.94) * W, y = pick(0.12, 0.88) * H;
+      pts.push([x, y]);
+      nodes.push(`<circle class="amb-node" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${pick(1.8, 3.4).toFixed(1)}" style="animation-duration:${pick(4.5, 9).toFixed(1)}s;animation-delay:${(-pick(0, 6)).toFixed(1)}s"/>`);
+      if (i) links.push(`<path class="amb-link" d="M${pts[i - 1][0].toFixed(0)} ${pts[i - 1][1].toFixed(0)}L${x.toFixed(0)} ${y.toFixed(0)}" style="animation-duration:${pick(7, 13).toFixed(1)}s;animation-delay:${(-pick(0, 8)).toFixed(1)}s"/>`);
+    }
+    links.push(`<path class="amb-link" d="M${pts[0][0].toFixed(0)} ${pts[0][1].toFixed(0)}L${pts[count - 1][0].toFixed(0)} ${pts[count - 1][1].toFixed(0)}" style="animation-duration:${pick(9, 15).toFixed(1)}s"/>`);
+    return `<svg class="amb${small ? ' amb--small' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>${grads.join('')}</defs>
+      <g class="amb-orbs">${orbs.join('')}</g>
+      <g class="amb-net">${links.join('')}${nodes.join('')}</g>
+      ${shapes}
+    </svg>`;
+  }
+  function injectAmbient(r) {
+    const track = r.page === 'track' ? D.tracks.find(x => x.id === r.arg) : null;
+    const hue = (track && track.hue) || (r.page === 'jobs' ? '#d4bdff' : r.page === 'vouchers' ? '#ffc38d' : '#b8ed8a');
+    const seed = r.page + '/' + (r.arg || '') + '/' + (r.sub || '');
+    const hero = document.querySelector('.signal-hero');
+    if (hero && !hero.querySelector('.amb')) hero.insertAdjacentHTML('afterbegin', ambientLayer(seed, hue, false));
+    const route = document.querySelector('.routesec');
+    if (route && !route.querySelector('.amb')) route.insertAdjacentHTML('afterbegin', ambientLayer(seed + '/route', hue, true));
+  }
+
   /* ---------- render ---------- */
   let vfilter = 'all', vprov = 'all', jfilter = 'all';
   const providerByTrack = new Map();
@@ -1002,6 +1063,7 @@
     else if (r.page === 'new') html = newPage();
     else html = notFound();
     document.getElementById('app').innerHTML = html;
+    injectAmbient(r);
     document.getElementById('tabbar').innerHTML = tabs(r);
     window.scrollTo(0, 0);
     motionSetup();

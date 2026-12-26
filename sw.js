@@ -1,5 +1,5 @@
 // Keep BUILD in sync with the HTML marker and the versioned CSS and JS URLs.
-const BUILD = 'signal-night-12';
+const BUILD = 'signal-night-13';
 const CACHE = 'cloudtracks-' + BUILD;
 const scope = new URL(self.registration.scope);
 const shellKey = new URL('index.html', scope).href;
