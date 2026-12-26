@@ -888,3 +888,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
   .signal-hero::after{display:none}
   .pstep,.pstep.now .pnum{animation:none}
 }
+
+/* ---------- route: use the desktop width, two columns when long ---------- */
+.pathwrap{position:relative}
+@media (min-width: 860px){
+  .trackbody[data-sec="route"] .path{max-width:none}
+  .pathwrap:not(.two){max-width:980px}
+  .pathwrap.two .path{padding-inline-start:36px}
+}
+@media (min-width: 1000px){
+  .pathwrap.two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}
+  .pathwrap.two .pstep h4{font-size:15px}
+  .pathwrap.two .sres li{flex-wrap:wrap}
+}
+@media (max-width: 520px){
+  .sres li:has(.rinc) .rp,.sres li:has(.rinc) .rk{display:none}
+}

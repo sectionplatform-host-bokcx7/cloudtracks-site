@@ -775,41 +775,52 @@
     if (!rs.length) return '';
     return `<ul class="sres">${rs.map(r => {
       const name = r.name || r.link;
-      const meta = [r.provider, r.kind ? (RES_KIND[r.kind] || r.kind) : '', r.length].filter(Boolean);
+      const meta = [r.provider, r.kind, r.length].filter(Boolean);
       const cost = r.included ? '<span class="rinc">مشمول</span>'
         : (r.cost === 0 ? '<span class="rfree">مجاني</span>'
         : (typeof r.cost === 'number' ? `<span class="rcost">$${r.cost}</span>` : ''));
       return `<li>
         ${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(name)} <span aria-hidden="true">↗</span></a>` : `<span class="sname">${esc(name)}</span>`}
-        ${meta.length ? `<span class="rmeta2">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</span>` : ''}
+        ${meta.length ? `<span class="rmeta2">${[r.provider ? `<span class="rp">${esc(r.provider)}</span>` : '', r.kind ? `<span class="rk">${esc(RES_KIND[r.kind] || r.kind)}</span>` : '', r.length ? `<span class="rl">${esc(r.length)}</span>` : ''].join('')}</span>` : ''}
         ${cost}</li>`;
     }).join('')}</ul>`;
   }
 
+  function stepCard(t, s, steps) {
+    const key = stepKey(t, s.i), done = isDone(key);
+    const open = steps.find(x => !isDone(stepKey(t, x.i)));
+    const now = !done && open && open.i === s.i;
+    return `<div class="pstep ${done ? 'done' : ''}${now ? ' now' : ''}" data-i="${s.i}" style="--i:${s.i}" id="${stepId(t, s.i)}">
+      ${now ? '<span class="pnow">ابدأ من هنا</span>' : ''}
+      <span class="pnum">${done ? '✓' : s.i + 1}</span>
+      <div class="pbody">
+        <div class="pmeta">${s.provider ? `<span class="pkind">${esc(s.provider)}</span>` : ''}${s.included ? '<span class="rinc">مشمول في اشتراكك</span>' : ''}${s.meta ? `<span class="plen">${esc(s.meta)}</span>` : ''}</div>
+        <h4>${esc(s.title)}</h4>
+        ${s.note ? `<p>${esc(s.note)}</p>` : ''}
+        ${stepResources(s)}
+        <div class="pfoot">${(!stepResList(s).length && s.url) ? `<a class="go" href="${esc(s.url)}" target="_blank" rel="noopener">افتح الخطوة ↗</a>` : ''}
+          <button data-act="done" data-key="${esc(key)}" data-on="${done ? 1 : 0}">${done ? 'خلصتها ✓' : 'خلصتها'}</button></div>
+      </div></div>`;
+  }
+
   function routeSection(t, steps) {
     const pr = routeProgress(t, steps);
+    const two = steps.length >= 6;
+    const half = Math.ceil(steps.length / 2);
+    const column = (list) => {
+      const done = list.filter(s => isDone(stepKey(t, s.i))).length;
+      const pct = list.length ? Math.round(done / list.length * 100) : 0;
+      return `<div class="path" style="--fill:${pct}%">
+        <i class="pline" aria-hidden="true"></i>
+        <i class="pdot" aria-hidden="true"></i>
+        ${list.map(s => stepCard(t, s, steps)).join('')}
+      </div>`;
+    };
     return `<section class="sec routesec" data-route>
       <div class="sechead"><h2>الطريق من غير فلوس</h2><span class="scount">${pr.done}/${pr.total} خلصت</span></div>
       <p class="laneled">خطوات مرتبة على Coursera وManara وTryHackMe، كلها داخلة في اشتراكك.</p>
-      <div class="path" style="--fill:${pr.pct}%">
-        <i class="pline" aria-hidden="true"></i>
-        <i class="pdot" aria-hidden="true"></i>
-        ${steps.map((s) => {
-          const key = stepKey(t, s.i), done = isDone(key);
-          const open = steps.find(x => !isDone(stepKey(t, x.i)));
-          const now = !done && open && open.i === s.i;
-          return `<div class="pstep ${done ? 'done' : ''}${now ? ' now' : ''}" data-i="${s.i}" style="--i:${s.i}" id="${stepId(t, s.i)}">
-            ${now ? '<span class="pnow">ابدأ من هنا</span>' : ''}
-            <span class="pnum">${done ? '✓' : s.i + 1}</span>
-            <div class="pbody">
-              <div class="pmeta">${s.provider ? `<span class="pkind">${esc(s.provider)}</span>` : ''}${s.included ? '<span class="rinc">مشمول في اشتراكك</span>' : ''}${s.meta ? `<span class="plen">${esc(s.meta)}</span>` : ''}</div>
-              <h4>${esc(s.title)}</h4>
-              ${s.note ? `<p>${esc(s.note)}</p>` : ''}
-              ${stepResources(s)}
-              <div class="pfoot">${(!stepResList(s).length && s.url) ? `<a class="go" href="${esc(s.url)}" target="_blank" rel="noopener">افتح الخطوة ↗</a>` : ''}
-                <button data-act="done" data-key="${esc(key)}" data-on="${done ? 1 : 0}">${done ? 'خلصتها ✓' : 'خلصتها'}</button></div>
-            </div></div>`;
-        }).join('')}
+      <div class="pathwrap${two ? ' two' : ''}">
+        ${two ? column(steps.slice(0, half)) + column(steps.slice(half)) : column(steps)}
       </div>
       ${(t.lanes || []).filter(l => routeSteps(l).length).map(l => `<div class="branch">
         <i class="fork" aria-hidden="true"></i>
