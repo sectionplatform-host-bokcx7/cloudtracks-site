@@ -2,6 +2,31 @@
 (function () {
   const D = window.DATA;
   const P = {}; D.providers.forEach(p => P[p.id] = p);
+  const asArr = v => (Array.isArray(v) ? v : []);
+  const firstOf = (o, keys) => { for (const k of keys) if (o && o[k] != null) return o[k]; return null; };
+
+  /* ---------- taxonomy: data may arrive flat, grouped by a field, or split in two lists ---------- */
+  (function normalizeTaxonomy() {
+    if (!asArr(D.tracks).length) {
+      const prep = asArr(firstOf(D, ['prerequisites', 'foundations', 'basics', 'prepTracks', 'prep']));
+      const career = asArr(firstOf(D, ['careerTracks', 'jobTracks', 'careers', 'specializations', 'career']));
+      D.tracks = prep.map(t => Object.assign({}, t, { __group: 'prep' }))
+        .concat(career.map(t => Object.assign({}, t, { __group: 'career' })));
+    }
+    const groups = asArr(firstOf(D, ['groups', 'trackGroups', 'taxonomy', 'sections', 'trackSections']));
+    const byId = {};
+    groups.forEach(g => asArr(firstOf(g, ['tracks', 'trackIds', 'items', 'ids'])).forEach(x => {
+      const id = typeof x === 'string' ? x : (x && (x.id || x.track));
+      if (id) byId[id] = g;
+    }));
+    D.tracks.forEach(t => {
+      const g = byId[t.id];
+      if (!g) return;
+      t.__group = firstOf(g, ['id', 'key', 'kind', 'type', 'slug']) || t.__group;
+      t.__groupLabel = firstOf(g, ['name', 'title', 'label']);
+      t.__groupSub = firstOf(g, ['desc', 'description', 'sub', 'tagline', 'note']);
+    });
+  })();
   const STAGES = [1, 3, 7, 21, 60];
   const DAY = 86400000;
   const todayISO = () => new Date().toISOString().slice(0, 10);
@@ -241,13 +266,14 @@
 
   /* ---------- per-track identity ---------- */
   const MOTIF_RULES = [
+    ['blueprint', /إصدار|version control|\bgit\b/i],
     ['shield', /secur|أمن|تأمين|cyber|pentest|devsecops/i],
     ['neural', /(^|[^a-z])(ai|ml)([^a-z]|$)|machine learning|ذكاء|genai|aiml/i],
     ['lattice', /data|بيانات|analytic|warehouse/i],
     ['cubes', /container|kubernet|k8s|docker|حاوي/i],
-    ['pipeline', /devops|platform|sre|ci.?cd|أتمتة/i],
-    ['terminal', /linux|network|شبك|لينكس|sysadmin|operations|infra/i],
-    ['blueprint', /architect|معمار|solution design/i],
+    ['pipeline', /devops|platform|\bsre\b|ci.?cd|أتمتة|serverless|تطوير|develop|function/i],
+    ['terminal', /linux|network|شبك|لينكس|sysadmin|operations|support|دعم|infra|script|برمج|سكربت|python|bash/i],
+    ['blueprint', /architect|معمار|solution design|migrat|ترحيل|\bgit\b|إصدار|version/i],
     ['compass', /found|أساس|intro|start|بداية|core|fundamental/i]
   ];
   const MOTIF_ORDER = ['compass', 'terminal', 'cubes', 'pipeline', 'shield', 'lattice', 'neural', 'blueprint'];
@@ -302,18 +328,38 @@
       <path class="line dash" d="M16 46h42M58 72h46M16 74h42"/>
       <path class="dim" d="M20 106h34M62 106h38"/></svg>`
   };
-  function trackIdentity(t) {
+  const IDENT = new Map();
+  function baseMotif(t) {
     const text = [t.id, t.en, t.name].filter(Boolean).join(' ');
-    let motif = '';
-    for (const [key, re] of MOTIF_RULES) if (re.test(text)) { motif = key; break; }
-    if (!motif) {
-      let h = 0; const seed = String(t.id || t.name || '');
-      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-      motif = MOTIF_ORDER[h % MOTIF_ORDER.length];
-    }
-    const meta = MOTIF_META[motif];
+    for (const [key, re] of MOTIF_RULES) if (re.test(text)) return key;
+    let h = 0; const seed = String(t.id || t.name || '');
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    return MOTIF_ORDER[h % MOTIF_ORDER.length];
+  }
+  function trackIdentity(t) {
+    if (IDENT.has(t.id)) return IDENT.get(t.id);
+    const motif = baseMotif(t), meta = MOTIF_META[motif];
     return { motif, variant: meta.variant, mod: meta.mod || '', label: meta.label };
   }
+  const modClass = mod => (mod ? mod.split(' ').map(x => ' th--' + x).join('') : '');
+  /* 16 tracks share 8 motifs: give each track its own composition so no two heroes match */
+  (function assignIdentities() {
+    const used = new Set();
+    const VARIANTS = ['orbit', 'band', 'side', 'grid'];
+    const MODS = ['', 'flip', 'foot', 'flip foot'];
+    D.tracks.forEach(t => {
+      const motif = baseMotif(t), meta = MOTIF_META[motif];
+      let v = meta.variant, m = meta.mod || '', step = 0;
+      const key = (vv, mm) => vv + '|' + mm;
+      while (used.has(key(v, m)) && step < 24) {
+        m = MODS[step % MODS.length];
+        if (step % MODS.length === MODS.length - 1) v = VARIANTS[(VARIANTS.indexOf(v) + 1) % VARIANTS.length];
+        step++;
+      }
+      used.add(key(v, m));
+      IDENT.set(t.id, { motif, variant: v, mod: m, label: meta.label });
+    });
+  })();
 
   /* ---------- provider scoping: a track shows one provider at a time ---------- */
   const providerNameOf = pid => (P[pid] ? P[pid].name : pid);
@@ -332,6 +378,7 @@
         <p>${esc(c.note || '')}</p>
         <div class="foot"><span class="cost">${esc(c.cost || '')}</span><span class="lvl">${esc(c.level || '')}</span>
           <a class="go" href="${esc(c.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
+        ${routesBlock(c)}
         <div class="certbtns">
           <button data-act="done" data-key="${esc(key)}" data-on="${done ? 1 : 0}">${done ? 'خلصتها ✓' : 'خلصتها'}</button>
           <button data-act="saved" data-key="${esc(key)}" data-on="${saves[key] ? 1 : 0}">${saves[key] ? 'محفوظة ★' : 'حفظ'}</button>
@@ -344,6 +391,7 @@
       <div class="code">${esc(tr.provider)}${tr.level ? ' · ' + esc(tr.level) : ''}${tr.length ? ' · ' + esc(tr.length) : ''}${tr.released ? ' · جديد ' + esc(tr.released) : ''}</div>
       <p>${esc(tr.note || '')}</p>
       <div class="foot"><span class="cost">${esc(tr.cost || '')}</span><a class="go" href="${esc(tr.link)}" target="_blank" rel="noopener">الصفحة ↗</a></div>
+      ${routesBlock(tr)}
     </div>`;
   }
   function scopeFor(t, pid) {
@@ -410,7 +458,7 @@
         <div class="meta"><span>${esc(P[x.provider] ? P[x.provider].name : '')}</span></div></a>`).join('')}</div></section>` : ''}
 
     <section class="sec"><div class="sechead"><h2>المسارات</h2><a href="#/tracks">الكل</a></div>
-      <div class="trackrail">${D.tracks.map(t => trackCard(t)).join('')}</div></section>
+      ${homeGroups()}</section>
 
     <section class="sec"><div class="sechead"><h2>أحدث وظائف الكلاود</h2><a href="#/jobs">كل الوظائف ←</a></div>
       <div class="jlist">${jobs.slice(0, 3).map(j => jobCard(j)).join('') || '<div class="empty">مفيش وظائف متحققة دلوقتي.</div>'}</div>
@@ -422,11 +470,100 @@
     <p class="foot-note">تاريخ تحديث بيانات الشهادات والتدريبات والفاوتشرز: ${esc(D.updated)}. اتأكد من السعر والشروط على الصفحة الرسمية قبل التسجيل.</p>`;
   }
 
+  /* ---------- two-tier taxonomy: prerequisites vs career tracks ---------- */
+  const GROUP_FIELDS = ['group', 'groupId', 'group_id', 'groupKey', 'groupName', 'section', 'tier', 'category', 'family', 'kind'];
+  const PREP_RE = /prereq|prep\b|foundation|fundamental|basics?\b|beginner|essentials|starter|core|أساس|تأسيس|مبتدئ|بداية/i;
+  const PREP_TOPIC_RE = /found|fundamental|أساس|linux|لينكس|network|شبك|script|برمج|python|bash|powershell|\bgit\b|version control|terminal|سطر الأوامر/i;
+  function groupOf(t) {
+    let raw = t.__group;
+    if (raw == null) for (const k of GROUP_FIELDS) { const v = t[k]; if (typeof v === 'string' && v.trim()) { raw = v; break; } }
+    const text = String(raw == null ? '' : raw);
+    const kind = PREP_RE.test(text) ? 'prep'
+      : (text ? 'career' : (PREP_TOPIC_RE.test([t.id, t.en, t.name].filter(Boolean).join(' ')) ? 'prep' : 'career'));
+    return {
+      id: text || kind,
+      kind,
+      label: t.__groupLabel || (kind === 'prep' ? 'الأساسيات' : 'مسارات الوظائف'),
+      sub: t.__groupSub || (kind === 'prep'
+        ? 'قبل ما تختار مسار وظيفة: أساسيات الكلاود، لينكس، الشبكات، السكربتنج وGit.'
+        : 'مسارات حسب الوظيفة نفسها، من الحاويات لحد معمارية الحلول.')
+    };
+  }
+  function groupedTracks() {
+    const map = new Map();
+    const order = [];
+    const ensure = (id, label, sub, kind) => {
+      if (!map.has(id)) { map.set(id, { id, kind, label, sub, tracks: [] }); order.push(id); }
+      const g = map.get(id);
+      if (label && !g.labelSet) { g.label = label; g.labelSet = true; }
+      if (sub && !g.subSet) { g.sub = sub; g.subSet = true; }
+      return g;
+    };
+    asArr(firstOf(D, ['groups', 'trackGroups', 'taxonomy', 'sections'])).forEach((g, i) => {
+      const id = String(firstOf(g, ['id', 'key', 'kind', 'slug', 'type']) || ('g' + i));
+      const label = firstOf(g, ['name', 'title', 'label']) || (PREP_RE.test(id) ? 'الأساسيات' : 'مسارات الوظائف');
+      const sub = firstOf(g, ['note', 'desc', 'description', 'sub', 'tagline']) || '';
+      const bucket = ensure(id, label, sub, PREP_RE.test(id) ? 'prep' : 'career');
+      bucket.labelSet = true; if (sub) bucket.subSet = true;
+    });
+    D.tracks.forEach(t => {
+      const g = groupOf(t);
+      ensure(g.id, g.label, g.sub, g.kind).tracks.push(t);
+    });
+    return order.map(id => map.get(id)).filter(g => g.tracks.length);
+  }
+  const tracksInOrder = () => groupedTracks().reduce((a, g) => a.concat(g.tracks), []);
+  function groupHead(g, count) {
+    return `<div class="ghead ghead--${g.kind}"><div><h2>${esc(g.label)}</h2><p>${esc(g.sub)}</p></div>${count ? `<span class="gcount">${esc(count)}</span>` : ''}</div>`;
+  }
+  function prepCard(t) {
+    const pr = trackProgress(t);
+    const idn = trackIdentity(t);
+    const provs = trackProviders(t).map(p => providerShort(p)).join(' · ');
+    return `<a class="pcard" href="#/track/${esc(t.id)}" style="--hue:${esc(t.hue || '#b8ed8a')}">
+      <span class="pcard-motif" aria-hidden="true">${MOTIF_SVG[idn.motif]}</span>
+      <span class="pcard-body"><b>${esc(t.name)}</b><i>${esc(provs)}</i></span>
+      <span class="pcard-prog"><b>${pr.done}/${pr.total}</b><span class="prog"><i data-w="${pr.pct}" style="width:${pr.pct}%"></i></span></span>
+    </a>`;
+  }
+
+  /* ---------- alternative learning routes for one certification ---------- */
+  const ROUTE_KEYS = ['routes', 'alternatives', 'altRoutes', 'paths', 'learning', 'learn', 'resources', 'ways', 'options', 'study'];
+  function normRoute(r) {
+    if (typeof r === 'string') return { title: r, url: /^https?:/i.test(r) ? r : '', provider: '', meta: '', included: false };
+    if (!r || typeof r !== 'object') return null;
+    const title = firstOf(r, ['title', 'name', 'label', 'text', 'route']);
+    const url = firstOf(r, ['link', 'url', 'href']);
+    const provider = firstOf(r, ['kind', 'provider', 'platform', 'vendor', 'source', 'by']);
+    const meta = [firstOf(r, ['length', 'duration', 'hours', 'time', 'weeks']),
+      firstOf(r, ['level', 'type', 'format']),
+      firstOf(r, ['price', 'cost', 'fee'])].filter(Boolean).join(' · ');
+    if (!title && !url) return null;
+    return { title: String(title || url), url: url ? String(url) : '',
+      provider: provider && provider !== title ? String(provider) : '', meta, included: r.included === true };
+  }
+  function routesOf(item) {
+    for (const k of ROUTE_KEYS) {
+      const v = item && item[k];
+      if (Array.isArray(v) && v.length) return v.map(normRoute).filter(Boolean);
+      if (v && typeof v === 'object') { const one = normRoute(v); if (one) return [one]; }
+    }
+    return [];
+  }
+  function routesBlock(item) {
+    const rs = routesOf(item);
+    if (!rs.length) return '';
+    const allIn = rs.every(r => r.included);
+    return `<details class="routes"><summary><span class="rnum">${rs.length}</span> طرق تانية للتحضير${allIn ? '<span class="rinc">داخل اشتراكك</span>' : ''}</summary><ul>${rs.map(r => `<li>
+      ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : `<span class="rtitle">${esc(r.title)}</span>`}
+      <span class="rmeta">${esc([r.provider, r.meta].filter(Boolean).join(' · '))}${r.included ? '<i class="rinc-i">مشترك ✓</i>' : ''}</span></li>`).join('')}</ul></details>`;
+  }
+
   function trackCard(t) {
     const pr = trackProgress(t);
     const provs = Object.keys(t.ladder || {});
     const idn = trackIdentity(t);
-    return `<a class="tcard" href="#/track/${t.id}" data-variant="${idn.variant}${idn.mod ? ' th--' + idn.mod : ''}" style="--hue:${esc(t.hue)}">
+    return `<a class="tcard" href="#/track/${t.id}" data-variant="${idn.variant}${modClass(idn.mod)}" style="--hue:${esc(t.hue)}">
       <span class="tcard-motif" aria-hidden="true">${MOTIF_SVG[idn.motif]}</span>
       <div class="row"><div><h3>${esc(t.name)}</h3><div class="en">${esc(t.en)}</div></div></div>
       <p class="sum">${esc(t.tagline)}</p>
@@ -451,9 +588,49 @@
     </div>`;
   }
 
+  function homeGroups() {
+    const gs = groupedTracks();
+    if (gs.length < 2) return `<div class="trackrail">${D.tracks.map(trackCard).join('')}</div>`;
+    return gs.map(g => `<div class="hgroup hgroup--${g.kind}">
+      <div class="ghead ghead--${g.kind} ghead--slim"><div><h2>${esc(g.label)}</h2></div><span class="gcount">${g.tracks.length}</span></div>
+      ${g.kind === 'prep' ? `<div class="preplist">${g.tracks.map(prepCard).join('')}</div>`
+        : `<div class="trackrail">${g.tracks.map(trackCard).join('')}</div>`}</div>`).join('');
+  }
+
+  function tracksPage() {
+    const gs = groupedTracks();
+    const multi = gs.length > 1;
+    const sw = multi ? `<div class="gswitch" role="tablist" aria-label="مجموعات المسارات">${gs.map((g, i) =>
+      `<button type="button" role="tab" data-act="goto" data-target="g-${esc(g.id)}" aria-selected="${i === 0}">${esc(g.label)} <b>${g.tracks.length}</b></button>`).join('')}</div>` : '';
+    const lede = gs.map(g => `${g.tracks.length} في ${g.label}`).join(' · ');
+    return topBar('TRACKS') + `
+    <section class="hero signal-hero section-hero tracks-hero">
+      <div class="signal-content">
+        <span class="kicker" dir="ltr"><i></i> THE CLOUD MAP</span>
+        <h1>المسارات</h1>
+        <p class="lede">${multi ? esc(lede) + '. ' : ''}كل مسار بشهاداته ومزودينه وتدريباته.</p>
+      </div>
+    </section>
+    ${sw}
+    ${gs.map(g => `<section class="sec gsec gsec--${g.kind}" id="g-${esc(g.id)}">
+      ${multi ? groupHead(g, `${g.tracks.length} ${g.kind === 'prep' ? 'موضوع' : 'مسار'}`) : ''}
+      ${g.kind === 'prep'
+        ? `<div class="preplist">${g.tracks.map(prepCard).join('')}</div>`
+        : `<div class="tlist">${g.tracks.map(trackCard).join('')}</div>`}</section>`).join('')}
+    <p class="foot-note">جوه كل مسار، التبويبات بتعرض مزود واحد بس في المرة.</p>`;
+  }
+
   function trackTabs(activeId) {
-    return `<div class="ttabs" role="tablist" aria-label="المسارات">${D.tracks.map(t =>
-      `<a role="tab" href="#/track/${t.id}" aria-selected="${t.id === activeId}" style="--hue:${t.hue}">${esc(t.name)}</a>`).join('')}</div>`;
+    const gs = groupedTracks();
+    const multi = gs.length > 1;
+    let prev = null;
+    const items = tracksInOrder().map(t => {
+      const g = groupOf(t);
+      const sep = multi && prev !== null && g.kind !== prev ? '<i class="tsep" aria-hidden="true"></i>' : '';
+      prev = g.kind;
+      return sep + `<a role="tab" href="#/track/${esc(t.id)}" aria-selected="${t.id === activeId}" class="ttab--${g.kind}" style="--hue:${esc(t.hue)}">${esc(t.name)}</a>`;
+    }).join('');
+    return `<div class="ttabs" role="tablist" aria-label="المسارات">${items}</div>`;
   }
 
   function trackPage(id, providerSel) {
@@ -466,7 +643,7 @@
     const index = String(D.tracks.indexOf(t) + 1).padStart(2, '0');
     return `<div class="trackpage" data-variant="${idn.variant}" data-motif="${idn.motif}" style="--page-accent:${esc(t.hue || '#b8ed8a')};--hue:${esc(t.hue || '#b8ed8a')}">
       ${topBar()}${trackTabs(t.id)}
-      <section class="hero signal-hero th th--${idn.variant}${idn.mod ? ' th--' + idn.mod : ''}" data-track="${esc(t.id)}" style="--page-accent:${esc(t.hue || '#b8ed8a')}">
+      <section class="hero signal-hero th th--${idn.variant}${modClass(idn.mod)}" data-track="${esc(t.id)}" style="--page-accent:${esc(t.hue || '#b8ed8a')}">
         <div class="th-motif" aria-hidden="true">${MOTIF_SVG[idn.motif]}</div>
         <div class="th-body">
           <span class="kicker" dir="ltr"><i></i> ${esc(t.en || '')}</span>
@@ -593,10 +770,8 @@
     const r = route();
     let html = '';
     if (r.page === 'home') html = home();
-    else if (r.page === 'tracks' || r.page === 'track') {
-      const id = r.page === 'tracks' ? (D.tracks[0] || {}).id : r.arg;
-      html = trackPage(id, providerByTrack.get(id));
-    }
+    else if (r.page === 'tracks') html = tracksPage();
+    else if (r.page === 'track') html = trackPage(r.arg, providerByTrack.get(r.arg));
     else if (r.page === 'jobs') html = jobsPage(jfilter === 'fit' && !activeProfile() ? 'all' : jfilter);
     else if (r.page === 'profile') html = profilePage();
     else if (r.page === 'vouchers') html = vouchersPage(vfilter, vprov);
@@ -647,6 +822,12 @@
       motionSetup();
       const box = scope.getBoundingClientRect();
       if (box.top < 80) window.scrollTo({ top: window.scrollY + box.top - 132, behavior: reduced() ? 'auto' : 'smooth' });
+      return;
+    }
+    if (act === 'goto') {
+      const target = document.getElementById(el.dataset.target);
+      if (target) window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - 128, behavior: reduced() ? 'auto' : 'smooth' });
+      el.closest('.gswitch')?.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b === el)));
       return;
     }
     if (act === 'profile-save') {
@@ -812,6 +993,21 @@
       requestAnimationFrame(() => requestAnimationFrame(() => { el.style.width = w; }));
     });
 
+    const gsw = document.querySelector('.gswitch');
+    if (gsw) {
+      const secs = [...document.querySelectorAll('.gsec')];
+      const sync = () => {
+        let cur = secs[0];
+        secs.forEach(s => { if (s.getBoundingClientRect().top <= 150) cur = s; });
+        if (!cur) return;
+        gsw.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.target === cur.id)));
+      };
+      if (window.__gswSync) window.removeEventListener('scroll', window.__gswSync);
+      window.__gswSync = sync;
+      window.addEventListener('scroll', sync, { passive: true });
+      sync();
+    }
+
     const activeTab = document.querySelector('.ttabs a[aria-selected="true"]');
     if (activeTab) {
       const strip = activeTab.parentElement;
@@ -820,7 +1016,7 @@
     }
 
     if (revealObserver) revealObserver.disconnect();
-    const items = [...document.querySelectorAll('.tcard,.cert,.step,.vcard,.jcard,.rev')];
+    const items = [...document.querySelectorAll('.tcard,.pcard,.cert,.step,.vcard,.jcard,.rev')];
     if (reduced() || !('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('in')); }
     else {
       revealObserver = new IntersectionObserver(entries => {
