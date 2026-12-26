@@ -62,6 +62,152 @@
     return out.filter(x => monthsAgo(x.date) <= 18).sort((a, b) => (a.date < b.date ? 1 : -1));
   }
 
+  /* ---------- private profile + explainable matching ---------- */
+  const PROFILE_KEY = 'ct.profile.v1';
+  const PROFILE_MAX_AGE = 120;
+  const LEVEL = { graduate: 'خريج جديد', junior: 'Junior', mid: 'Mid', senior: 'Senior', lead: 'Lead' };
+  const MODE = { remote: 'ريموت', hybrid: 'هجين', onsite: 'من المكتب' };
+  const ROLE = {
+    security: ['أمن الكلاود', /\b(security|cybersecurity|cyber|devsecops)\b|أمن|تأمين/i],
+    devops: ['DevOps', /\b(devops|devsecops|platform)\b|CI\/CD/i],
+    sre: ['SRE', /\b(sre|site reliability)\b/i],
+    cloud: ['هندسة الكلاود', /\b(cloud (engineer|engineering)|hosting engineer|infrastructure engineer)\b|هندسة الكلاود/i],
+    network: ['شبكات الكلاود', /\b(network|networking)\b|شبكات/i],
+    software: ['هندسة البرمجيات', /\b(software|developer)\b|برمجيات/i],
+    support: ['دعم الكلاود', /\b(support)\b|دعم/i],
+    architecture: ['معمارية الكلاود', /\b(architect|architecture)\b|معمارية/i],
+    data: ['هندسة البيانات', /\b(data (engineer|engineering)|analytics)\b|هندسة البيانات/i]
+  };
+  const TECH = {
+    AWS: /\b(AWS|Amazon Web Services)\b/i, Azure: /\bAzure\b/i, GCP: /\b(GCP|Google Cloud)\b/i,
+    OCI: /\b(OCI|Oracle Cloud)\b/i, Kubernetes: /\b(Kubernetes|K8s)\b/i, Terraform: /\bTerraform\b/i,
+    Linux: /\b(Linux|Ubuntu)\b/i, Python: /\bPython\b/i, PowerShell: /\bPowerShell\b/i,
+    VMware: /\bVMware\b/i, Docker: /\bDocker\b/i, 'CI/CD': /\bCI\s*\/\s*CD\b/i,
+    IAM: /\b(IAM|identity and access management)\b/i, SIEM: /\bSIEM\b/i
+  };
+  const clean = value => typeof value === 'string' ? value.trim().slice(0, 100) : '';
+  const uniq = values => [...new Set(values.filter(Boolean))];
+  const split = text => clean(text).split(/[,،;\n]/).map(clean).filter(Boolean);
+  const asList = value => uniq(Array.isArray(value) ? value.slice(0, 32).map(clean) : split(value));
+  const norm = text => clean(text).normalize('NFKC').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي');
+  const techNames = text => Object.keys(TECH).filter(k => TECH[k].test(text));
+  const profileSkills = value => uniq(asList(value).flatMap(text => techNames(text).length ? techNames(text) : [text]));
+  const cities = text => {
+    const val = norm(text);
+    if (/cairo|القاهر/.test(val)) return 'cairo';
+    if (/giza|الجيز/.test(val)) return 'giza';
+    if (/alexandria|اسكندري/.test(val)) return 'alexandria';
+    if (/kafr.{0,5}(el.?|ash.?)?shei?kh|كفر الشيخ/.test(val)) return 'kafr';
+    return '';
+  };
+  const egypt = text => /\begypt\b|مصر/.test(norm(text));
+  function isoDate(text) {
+    if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return '';
+    const d = new Date(text + 'T00:00:00Z');
+    return Number.isFinite(+d) && d.toISOString().slice(0, 10) === text ? text : '';
+  }
+  function sanitizeProfile(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const years = typeof raw.years === 'number' && Number.isFinite(raw.years) && raw.years >= 0 && raw.years <= 60 ? raw.years : null;
+    const p = {
+      level: Object.hasOwn(LEVEL, raw.level) ? raw.level : '',
+      roles: asList(raw.roles).filter(r => Object.hasOwn(ROLE, r)),
+      skills: profileSkills(raw.skills), years,
+      location: clean(raw.location),
+      modes: asList(raw.modes).filter(m => Object.hasOwn(MODE, m)),
+      updated: isoDate(raw.updated)
+    };
+    return p.level && p.roles.length && p.skills.length && p.location && p.modes.length && p.years !== null ? p : null;
+  }
+  let profile = sanitizeProfile(LS.get(PROFILE_KEY, null));
+  function activeProfile() {
+    if (!profile || !profile.updated) return null;
+    const age = Math.round((Date.parse(todayISO()) - Date.parse(profile.updated)) / DAY);
+    return age >= 0 && age <= PROFILE_MAX_AGE ? profile : null;
+  }
+  function matchJob(j, p) {
+    if (!p) return null;
+    const levels = Object.keys(LEVEL);
+    const jobLevels = asList(j.levels).filter(l => levels.includes(l));
+    if (!jobLevels.length) {
+      const text = String(j.level || j.title || '');
+      // An organisational grade such as "Senior Associate" does not give a reliable seniority floor.
+      if (!/senior associate/i.test(text)) {
+        for (const [key, hint] of [['graduate', /\bgraduate\b/i], ['junior', /\bjunior\b|entry.level/i], ['mid', /\bmid\b|\bmiddle\b/i], ['senior', /\bsenior\b/i], ['lead', /\b(lead|principal|staff)\b/i]])
+          if (hint.test(text)) jobLevels.push(key);
+      }
+    }
+    const yrTag = String(j.level || '').match(/(\d{1,2})\s*\+?\s*(?:سنوات|سنة|years?)/i);
+    const minYears = Number.isFinite(j.minYears) && j.minYears >= 0 ? j.minYears : yrTag ? Number(yrTag[1]) : null;
+    const rawJobMode = clean(j.mode).toLowerCase();
+    const mode = Object.hasOwn(MODE, rawJobMode) ? rawJobMode : '';
+    // Only clear experience and work-mode conflicts are hard stops. Missing data is not a rejection.
+    if (mode && !p.modes.includes(mode)) return {fit: 'low', reason: `الوظيفة ${MODE[mode]}، وإنت مختار ${p.modes.map(k => MODE[k]).join(' أو ')}.`};
+    if (minYears !== null && p.years < minYears) return {fit: 'low', reason: `الإعلان طالب ${minYears} سنة على الأقل، وخبرتك ${p.years} سنة.`};
+    if (jobLevels.length && levels.indexOf(p.level) < Math.min(...jobLevels.map(l => levels.indexOf(l))))
+      return {fit: 'low', reason: `مستوى الإعلان ${jobLevels.map(l => LEVEL[l]).join(' / ')}، ومستواك ${LEVEL[p.level]}.`};
+    const roleTags = asList(j.roleFamilies).filter(r => Object.hasOwn(ROLE, r));
+    const jobRoles = roleTags.length ? roleTags : Object.keys(ROLE).filter(r => ROLE[r][1].test(j.title || ''));
+    const jobTech = asList(j.tech).length ? profileSkills(j.tech) : techNames(`${j.title || ''} ${j.note || ''}`);
+    const overlap = jobTech.filter(t => p.skills.some(s => norm(s) === norm(t)));
+    const sameRole = jobRoles.find(r => p.roles.includes(r));
+    if (!mode) return {fit: 'maybe', reason: 'الإعلان ما وضّحش نظام الشغل.'};
+    if (mode !== 'remote') {
+      const where = cities(j.city || j.place);
+      const base = cities(p.location);
+      if (where && base && where !== base) return {fit: 'maybe', reason: `المكتب في ${clean(j.city || j.place)}، وإنت كاتب ${p.location}. راجع المشوار.`};
+      if (!where || !base) return {fit: 'maybe', reason: `راجع مكان المكتب مقارنة بموقعك: ${p.location}.`};
+    } else if (!(cities(j.city || j.place) && cities(j.city || j.place) === cities(p.location)) && !(egypt(j.country || j.place) && (egypt(p.location) || cities(p.location))) && !/worldwide|global|أي مكان/i.test(j.place || '') && !(j.group === 'remote' && (egypt(p.location) || cities(p.location)))) {
+      return {fit: 'maybe', reason: 'اتأكد إن الإعلان بيقبل ريموت من مكانك.'};
+    }
+    if (!jobLevels.length && minYears === null) return {fit: 'maybe', reason: 'الإعلان ما وضّحش مستوى الخبرة بشكل كفاية.'};
+    if (jobLevels.includes('graduate')) return {fit: 'maybe', reason: 'إعلان للخريجين. راجع سنة التخرّج والشروط في الإعلان.'};
+    if (!sameRole) return {fit: 'maybe', reason: jobRoles.length ? `مجال الإعلان ${jobRoles.map(r => ROLE[r][0]).join(' / ')}، مش ضمن الأدوار اللي اخترتها.` : 'مجال الوظيفة مش واضح من عنوان الإعلان.'};
+    if (!jobTech.length) return {fit: 'maybe', reason: `مجال ${ROLE[sameRole][0]} مناسب، والتقنيات مش واضحة في الملخّص.`};
+    if (!overlap.length) return {fit: 'maybe', reason: `الإعلان بيذكر ${jobTech.slice(0, 3).join(' / ')}، ومش موجودة ضمن مهاراتك المسجّلة.`};
+    return {fit: 'yes', reason: `${ROLE[sameRole][0]} ضمن أدوارك، والإعلان بيذكر ${overlap.slice(0, 2).join(' و')} اللي عندك.`};
+  }
+  function jobFit(j) {
+    const fit = matchJob(j, activeProfile());
+    const label = {yes: 'مناسب', maybe: 'ممكن', low: 'بعيد عن بروفايلك'};
+    return fit ? `<div class="job-fit ${fit.fit}"><b>${label[fit.fit]}</b><span>${esc(fit.reason)}</span></div>` : '';
+  }
+  function profileStatus() {
+    const p = activeProfile();
+    return `<aside class="profile-strip"><div><b>${p ? 'ترشيحات على بروفايلك' : 'تحب تعرف أنهي وظيفة تناسبك؟'}</b><span>${p ? `آخر تحديث للبروفايل: ${esc(fmtDate(p.updated))}` : profile ? 'البروفايل قديم أو تاريخه ناقص. حدّثه عشان الترشيحات تظهر.' : 'ضيف بيانات مختصرة من الـCV عشان تشوف مدى مناسبة الوظائف.'}</span></div><a href="#/profile">${profile ? 'البروفايل' : 'ضيف بروفايلك'} <span aria-hidden="true">←</span></a></aside>`;
+  }
+  function profilePage() {
+    const p = profile || {roles: [], skills: [], modes: []};
+    const selectOptions = (dict, current) => Object.entries(dict).map(([k, name]) => `<option value="${k}" ${current === k ? 'selected' : ''}>${name}</option>`).join('');
+    const choices = (dict, current, key) => Object.entries(dict).map(([k, v]) => `<label class="profile-choice"><input type="checkbox" data-${key} value="${k}" ${current.includes(k) ? 'checked' : ''}> ${Array.isArray(v) ? v[0] : v}</label>`).join('');
+    return topBar() + `<section class="hero signal-hero section-hero jobs-hero">${SIGNAL}<span class="kicker" dir="ltr"><i></i> PRIVATE PROFILE</span><h1>بروفايل الوظائف</h1><p class="lede">بياناتك بتفضل في المتصفح ده. مش بنرفع الـCV أو البروفايل على الموقع.</p>
+      <div class="stamp">آخر تحديث للبروفايل: <b>${p.updated ? esc(fmtDate(p.updated)) : 'لسه مفيش'}</b></div></section>
+      <section class="profile-editor" aria-label="بيانات البروفايل">
+        <h2>البيانات اللي بنستخدمها</h2>
+        <div class="profile-grid"><label>مستواك<select id="p-level"><option value="">اختار المستوى</option>${selectOptions(LEVEL, p.level)}</select></label><label>سنين الخبرة<input id="p-years" type="number" inputmode="decimal" min="0" max="60" step="0.5" value="${p.years ?? ''}"></label></div>
+        <label>موقعك<input id="p-location" maxlength="100" value="${esc(p.location)}" placeholder="المدينة والدولة"></label>
+        <label>المهارات<input id="p-skills" maxlength="500" value="${esc(p.skills.join('، '))}" placeholder="مثال: AWS، Terraform، Linux"></label>
+        <fieldset><legend>الأدوار اللي بتدور عليها</legend><div class="profile-choices">${choices(ROLE, p.roles, 'role')}</div></fieldset>
+        <fieldset><legend>نظام الشغل اللي يناسبك</legend><div class="profile-choices">${choices(MODE, p.modes, 'mode')}</div></fieldset>
+        <div class="profile-actions"><button class="btn" type="button" data-act="profile-save">احفظ على الجهاز</button><a class="btn ghost" href="#/jobs">شوف الوظائف</a></div>
+        <p id="profile-msg" role="status" aria-live="polite"></p>
+        <div class="profile-transfer"><label>أو استورد ملف بروفايل JSON<input id="p-import" type="file" accept=".json,application/json"></label>
+        ${profile ? '<button class="btn ghost" type="button" data-act="profile-delete">امسح البروفايل من الجهاز</button>' : ''}</div>
+      </section>
+      <details class="profile-rules"><summary>إزاي بنقول الوظيفة مناسبة؟</summary><p>ده فلتر بقواعد ثابتة. بنقارن مستوى وخبرة الإعلان بتاعتك، ونشوف إذا كان نظام ومكان الشغل يناسباك. بعدها بنقارن الدور اللي ظاهر من عنوان الإعلان والتقنيات اللي بيذكرها الملخّص باللي سجلته. ذكر تقنية في الملخّص مش معناه إنها شرط للتقديم. لو حاجة مهمة مش واضحة، النتيجة «ممكن». لو مستوى أو خبرة أو نظام الشغل خارج اختياراتك، النتيجة «بعيد عن بروفايلك». لو البيانات متوافقة، بنقول «مناسب» مبدئيًا. القرار النهائي من شروط الإعلان، مش من الفلتر.</p><p>بنوقف الترشيحات لو البروفايل ما اتحدّثش لمدة ${PROFILE_MAX_AGE} يوم. البروفايل محفوظ على المتصفح ده بس. لو مسحت بيانات الموقع هتحتاج تضيفه من جديد.</p></details>`;
+  }
+  function profileMessage(text) {
+    const msg = document.getElementById('profile-msg');
+    if (msg) msg.textContent = text;
+  }
+  function persistProfile(p) {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }
+    catch { profileMessage('الحفظ مش متاح في المتصفح ده. البروفايل ما اتغيّرش.'); return; }
+    profile = p;
+    render();
+    profileMessage(activeProfile() ? 'اتحفظ هنا على الجهاز.' : 'اتحفظ هنا، بس حدّث التاريخ والبيانات عشان الترشيحات تظهر.');
+  }
+
   /* ---------- routing ---------- */
   function route() {
     const h = location.hash.replace(/^#\/?/, '');
@@ -69,34 +215,48 @@
     return { page: page || 'home', arg: arg || '' };
   }
 
+  const BRIEFCASE = '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M3 12a19 19 0 0 0 18 0m-9 1v3"/></svg>';
+  const SEARCH = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>';
+  const DOTS = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
+  const SIGNAL = `<svg class="signal" viewBox="0 0 180 180" aria-hidden="true">
+    <circle cx="90" cy="90" r="75"/><circle cx="90" cy="90" r="55"/><circle cx="90" cy="90" r="31"/>
+    <path d="M15 90h150M90 15v150M37 37l106 106m0-106L37 143" class="signal-grid"/>
+    <path class="signal-orbit" d="M30 110 57 109 74 71 91 82 111 47 146 48"/>
+    <path class="signal-sweep" d="M90 90 26 50A76 76 0 0 1 90 14Z"/>
+    <circle class="signal-node" cx="57" cy="109" r="3"/><circle class="signal-node" cx="74" cy="71" r="3"/>
+    <circle class="signal-node" cx="111" cy="47" r="5"/><circle class="signal-node" cx="146" cy="48" r="2.5"/>
+    </svg>`;
+
   /* ---------- views ---------- */
   function topBar(title) {
     return `<header class="top">
-      <div class="brand"><img src="./final.svg" alt=""><div><b>${esc(title || 'CLOUD TRACKS')}</b><span>مسارات الكلاود</span></div></div>
-      <button class="iconbtn" data-act="search" aria-label="بحث">⌕</button>
-      <button class="iconbtn" data-act="settings" aria-label="إعدادات">⋯</button>
+      <a class="brand" href="#/" aria-label="Cloud Tracks، الرئيسية"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 23h5l5-7 4 1 6-9"/><circle cx="26" cy="8" r="2"/></svg></span><div><b dir="ltr">${esc(title || 'CLOUD TRACKS')}</b><span>مسارات الكلاود</span></div></a>
+      <button class="iconbtn" data-act="search" aria-label="بحث">${SEARCH}</button>
+      <button class="iconbtn" data-act="settings" aria-label="إعدادات">${DOTS}</button>
     </header>`;
   }
 
   function home() {
     const n = newItems().slice(0, 6);
-    const totalCerts = certs.length, totalTrain = trainings.length;
     return topBar() + `
-    <section class="hero">
-      <span class="kicker"><i></i> ${D.tracks.length} مسارات · ${D.providers.length - 1} مزودين</span>
-      <h1>كل مسارات <em>الكلاود</em><br>في مكان واحد</h1>
-      <p class="lede">شهادات وتدريبات وفاوتشرز لكل مزود: AWS، Azure، Google Cloud، Oracle، IBM وAlibaba. اختار المسار، شوف السلم، وابدأ من الخطوة اللي بعدك.</p>
-      <div class="stats">
-        <div class="stat"><b>${totalCerts}</b><span>شهادة</span></div>
-        <div class="stat"><b>${totalTrain}</b><span>تدريب</span></div>
-        <div class="stat"><b>${vouchers.length}</b><span>فاوتشر</span></div>
-        <div class="stat"><b>${jobs.length}</b><span>وظيفة</span></div>
-        <div class="stat"><b>${Object.values(prog).filter(r => r.status === 'done').length}</b><span>خلصتها</span></div>
+    <section class="hero signal-hero home-hero">
+      ${SIGNAL}
+      <div class="signal-content">
+        <span class="kicker" dir="ltr"><i></i> THE CLOUD MAP</span>
+        <h1>طريقك في<br><em>الكلاود</em> يبدأ هنا</h1>
+        <p class="lede">اعرف تبدأ منين. اختار مسار، وتابع الشهادات والتدريبات خطوة بخطوة.</p>
+        <a class="hero-cta" href="#/tracks">استكشف المسارات <span aria-hidden="true">←</span></a>
       </div>
-      <div class="stamp">آخر تحديث للبيانات <b>${esc(D.updatedLabel || D.updated)}</b> · كل سعر متأكد من الصفحة الرسمية</div>
+      <div class="signal-footer"><span>آخر تحديث للشهادات والتدريبات</span><b>${esc(D.updatedLabel || D.updated)}</b></div>
     </section>
 
-    ${n.length ? `<section class="sec"><div class="sechead"><h2>نازل جديد</h2><a href="#/new">الكل</a></div>
+    <a class="job-entry" href="#/jobs">
+      <span class="job-entry-icon">${BRIEFCASE}</span>
+      <span class="job-entry-text"><strong>وظائف الكلاود</strong><span>فرص في مصر وريموت${jobs.length ? ` · ${jobs.length} في القائمة` : ''}</span></span>
+      <span class="job-entry-arrow" aria-hidden="true">←</span>
+    </a>
+
+    ${n.length ? `<section class="sec"><div class="sechead"><h2>آخر التحديثات</h2><a href="#/new">كل التحديثات ←</a></div>
       <div class="rail">${n.map(x => `<a class="newcard" href="${x.href}">
         <div class="tag">${esc(x.kind)} · ${esc(x.date)}</div>
         <h3>${esc(x.title)}</h3><p>${esc(x.sub)}</p>
@@ -105,14 +265,14 @@
     <section class="sec"><div class="sechead"><h2>المسارات</h2><a href="#/tracks">الكل</a></div>
       <div class="trackrail">${D.tracks.map(t => trackCard(t)).join('')}</div></section>
 
-    <section class="sec"><div class="sechead"><h2>وظائف نزلت حديثًا</h2><a href="#/jobs">الكل</a></div>
+    <section class="sec"><div class="sechead"><h2>أحدث وظائف الكلاود</h2><a href="#/jobs">كل الوظائف ←</a></div>
       <div class="jlist">${jobs.slice(0, 3).map(j => jobCard(j)).join('') || '<div class="empty">مفيش وظائف متحققة دلوقتي.</div>'}</div>
       <p class="jn">${esc(J.note || '')}</p></section>
 
     <section class="sec"><div class="sechead"><h2>فاوتشرز مفتوحة</h2><a href="#/vouchers">الكل</a></div>
       ${vouchers.filter(v => v.status !== 'closed').slice(0, 3).map(v => voucherCard(v)).join('')}</section>
 
-    <p class="foot-note">البيانات ثابتة في ملف واحد وبتتحدث يدويًا. التواريخ والأسعار كلها بتاريخ ${esc(D.updated)}، وأي حاجة مش متأكد منها مكتوب جنبها إنها على الصفحة الرسمية.</p>`;
+    <p class="foot-note">تاريخ تحديث بيانات الشهادات والتدريبات والفاوتشرز: ${esc(D.updated)}. اتأكد من السعر والشروط على الصفحة الرسمية قبل التسجيل.</p>`;
   }
 
   function trackCard(t) {
@@ -154,9 +314,9 @@
     const pid = providerSel && t.ladder[providerSel] ? providerSel : provs[0];
     const list = (t.ladder[pid] || []);
     const pr = trackProgress(t);
-    return topBar() + trackTabs(t.id) + `<section class="hero" style="--hue:${t.hue};padding-top:10px">
-        <span class="kicker"><i></i> ${esc(t.en)}</span>
-        <h1 style="font-size:27px">${esc(t.name)}</h1>
+    return topBar() + trackTabs(t.id) + `<section class="hero signal-hero section-hero" style="--page-accent:${t.hue}">
+        ${SIGNAL}<span class="kicker" dir="ltr"><i></i> ${esc(t.en)}</span>
+        <h1>${esc(t.name)}</h1>
         <p class="lede">${esc(t.tagline)}</p>
         <div class="stats"><div class="stat"><b>${pr.done}/${pr.total}</b><span>شهادات خلصتها</span></div>
           <div class="stat"><b>${provs.length}</b><span>مزودين</span></div></div>
@@ -200,8 +360,9 @@
     if (filter === 'closing') list = list.filter(v => v.status === 'closing');
     if (provFilter && provFilter !== 'all') list = list.filter(v => v.provider === provFilter);
     const provsUsed = Array.from(new Set(vouchers.map(v => v.provider)));
-    return topBar() + `<section class="hero" style="padding-top:8px"><span class="kicker"><i></i> Vouchers</span>
-      <h1 style="font-size:27px">فاوتشرز وخصومات</h1>
+    return topBar() + `<section class="hero signal-hero section-hero vouchers-hero">
+      ${SIGNAL}<span class="kicker" dir="ltr"><i></i> VOUCHERS</span>
+      <h1>فاوتشرز وخصومات</h1>
       <p class="lede">البرامج اللي بتقلل تكلفة الامتحانات، بشروطها وميعادها، ومتحققة من الصفحة الرسمية.</p></section>
       <div class="prov" role="tablist">
         ${[['all', 'الكل'], ['open', 'مفتوح'], ['closing', 'يقفل قريب']].map(([k, l]) => `<button data-act="vfilter" data-v="${k}" aria-selected="${filter === k}">${l}</button>`).join('')}
@@ -251,7 +412,7 @@
     const mode = j.mode === 'onsite' ? 'من المكتب' : j.mode === 'hybrid' ? 'هجين' : 'ريموت';
     return `<article class="jcard">
       <div class="jhead"><span class="jco">${esc(j.company)}</span><span class="jmode ${esc(j.mode)}">${mode}</span></div>
-      <h3>${esc(j.title)}</h3>
+      <h3>${esc(j.title)}</h3>${jobFit(j)}
       ${j.note ? `<p class="jdesc">${esc(j.note)}</p>` : ''}
       <div class="jmeta"><span>${esc(j.place)}</span><i>·</i><span>اتنشرت ${esc(fmtDate(j.posted))}</span></div>
       <div class="jfoot"><span class="jlv">${esc(j.level)}</span><span class="jsrc">${esc(j.source)}</span>
@@ -260,22 +421,30 @@
   }
 
   function jobsPage(filter) {
-    const remote = jobs.filter(j => j.group === 'remote');
-    const egypt = jobs.filter(j => j.group === 'egypt');
-    const counts = { all: jobs.length, remote: remote.length, egypt: egypt.length };
+    const p = activeProfile();
+    const candidates = jobs.filter(j => matchJob(j, p)?.fit === 'yes');
+    const listed = p && filter === 'fit' ? candidates : jobs;
+    const remote = listed.filter(j => j.group === 'remote');
+    const egypt = listed.filter(j => j.group === 'egypt');
+    const counts = { all: jobs.length, remote: jobs.filter(j => j.group === 'remote').length, egypt: jobs.filter(j => j.group === 'egypt').length, fit: candidates.length };
+    const filters = [['all', 'الكل'], ['remote', 'ريموت'], ['egypt', 'مصر']];
+    if (p) filters.push(['fit', 'مناسب ليك']);
     const group = (title, sub, list, cls) => list.length ? `<div class="jgroup ${cls}"><b>${title}</b><span>${list.length} وظائف · ${sub}</span><i></i></div>
       <div class="jlist">${list.map(jobCard).join('')}</div>` : '';
-    return topBar() + `<section class="hero" style="padding-top:8px"><span class="kicker"><i></i> Jobs</span>
-      <h1 style="font-size:27px">وظائف كلاود نزلت حديثًا</h1>
-      <p class="lede">كل وظيفة هنا فتحنا صفحتها النهاردة وتأكدنا إنها لسه مفتوحة. نصين: ريموت تقدر تشتغل منها من مصر، ومصر على الأرض.</p>
-      <div class="stamp"><span class="vdot"></span> متحققة <b>${esc(J.verifiedLabel || J.verified)}</b> · ${jobs.length} وظيفة</div></section>
-      <div class="prov" role="tablist">
-        ${[['all', 'الكل'], ['remote', 'ريموت'], ['egypt', 'مصر']].map(([k, l]) =>
+    return topBar() + `<section class="hero signal-hero section-hero jobs-hero">
+      ${SIGNAL}<span class="kicker" dir="ltr"><i></i> CLOUD JOBS</span>
+      <h1>وظائف الكلاود</h1>
+      <p class="lede">فرص شغل في مصر أو ريموت من مصر. افتح الإعلان الأصلي للتقديم ومراجعة الشروط.</p>
+      ${J.verified ? `<div class="stamp"><span class="vdot"></span> آخر تحقق <b>${esc(J.verifiedLabel || J.verified)}</b> · ${jobs.length} وظيفة</div>` : ''}</section>
+      ${profileStatus()}
+      <div class="prov" role="tablist" aria-label="فلترة الوظائف">
+        ${filters.map(([k, l]) =>
           `<button data-act="jfilter" data-j="${k}" aria-selected="${filter === k}">${l} <b>${counts[k]}</b></button>`).join('')}
       </div>
       ${filter !== 'egypt' ? group('ريموت', 'تشتغل منها من مصر', remote, 'remote') : ''}
       ${filter !== 'remote' ? group('مصر', 'القاهرة والجيزة', egypt, 'egypt') : ''}
-      <p class="foot-note">${esc(J.note || '')} المصادر: صفحات الشركات نفسها وWorkable وGreenhouse وWorkday. LinkedIn وIndeed وWuzzuf بيمنعوا القراءة الآلية فمتستعملوش.</p>`;
+      ${!listed.length ? '<p class="empty">مفيش ترشيحات مؤكدة بالفلتر ده. جرّب تراجع الوظائف اللي عليها «ممكن» أو افتح القائمة كلها.</p>' : ''}
+      <p class="foot-note">آخر تحقق هو التاريخ المكتوب فوق. ممكن الإعلان يتقفل بعد التاريخ ده، فراجع صفحة التقديم الأصلية.</p>`;
   }
 
   function notFound() { return topBar() + '<div class="empty">الصفحة مش موجودة.</div>'; }
@@ -287,7 +456,8 @@
     let html = '';
     if (r.page === 'home') html = home();
     else if (r.page === 'tracks') html = trackPage(D.tracks[0].id, '');
-    else if (r.page === 'jobs') html = jobsPage(jfilter);
+    else if (r.page === 'jobs') html = jobsPage(jfilter === 'fit' && !activeProfile() ? 'all' : jfilter);
+    else if (r.page === 'profile') html = profilePage();
     else if (r.page === 'track') html = trackPage(r.arg, curTrack === r.arg ? curProv : '');
     else if (r.page === 'vouchers') html = vouchersPage(vfilter, vprov);
     else if (r.page === 'review') html = reviewPage();
@@ -300,13 +470,13 @@
   }
 
   function tabs(r) {
-    const on = p => (r.page === p || (p === 'tracks' && r.page === 'track')) ? 'aria-current="page"' : '';
+    const on = p => (r.page === p || (p === 'tracks' && r.page === 'track') || (p === 'jobs' && r.page === 'profile')) ? 'aria-current="page"' : '';
     const ico = {
       home: '<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>',
       tracks: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
       vouchers: '<svg viewBox="0 0 24 24"><path d="M3 9V6h18v3a2 2 0 0 0 0 6v3H3v-3a2 2 0 0 0 0-6z"/></svg>',
       review: '<svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M20 12a8 8 0 1 1-3-6.2"/></svg>',
-      jobs: '<svg viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M4 13h16"/></svg>'
+      jobs: BRIEFCASE
     };
     return `<a href="#/" ${on('home')}>${ico.home}<span>الرئيسية</span></a>
       <a href="#/tracks" ${on('tracks')}>${ico.tracks}<span>المسارات</span></a>
@@ -323,6 +493,21 @@
     if (act === 'prov') {
       curTrack = el.dataset.track; curProv = el.dataset.prov;
       render(); return;
+    }
+    if (act === 'profile-save') {
+      const value = id => document.getElementById(id).value;
+      const checked = sel => [...document.querySelectorAll(sel + ':checked')].map(box => box.value);
+      const p = sanitizeProfile({level: value('p-level'), years: value('p-years') !== '' ? Number(value('p-years')) : null,
+        location: value('p-location'), skills: value('p-skills').split(/[,،;]/), roles: checked('[data-role]'),
+        modes: checked('[data-mode]'), updated: todayISO()});
+      if (!p) { profileMessage('كمّل مستواك، سنين الخبرة، مكانك، المهارات، واختار دور ونظام شغل واحد على الأقل.'); return; }
+      persistProfile(p); return;
+    }
+    if (act === 'profile-delete') {
+      if (!confirm('تمسح بروفايل الوظائف من المتصفح ده؟')) return;
+      try { localStorage.removeItem(PROFILE_KEY); } catch { profileMessage('ما قدرناش نمسح البروفايل.'); return; }
+      profile = null;
+      render(); profileMessage('البروفايل اتمسح من الجهاز.'); return;
     }
     if (act === 'jfilter') { jfilter = el.dataset.j; render(); return; }
     if (act === 'vfilter') { vfilter = el.dataset.v; render(); return; }
@@ -353,13 +538,25 @@
     if (act === 'settings') { openSettings(); return; }
   });
 
+  document.addEventListener('change', async event => {
+    if (event.target.id !== 'p-import') return;
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > 16000) throw new Error('Profile file too large');
+      const p = sanitizeProfile(JSON.parse(await file.text()));
+      if (!p) throw new Error('Invalid profile');
+      if (route().page === 'profile') persistProfile(p);
+    } catch { profileMessage('ملف البروفايل مش صالح. استورد JSON فيه بيانات البروفايل المطلوبة، مش ملف الـCV.'); }
+  });
+
   function addDays(n) { return new Date(Date.now() + n * DAY).toISOString().slice(0, 10); }
 
   /* ---------- search ---------- */
   function openSearch() {
     const el = document.getElementById('search');
     el.hidden = false;
-    el.innerHTML = `<div class="box"><input id="q" placeholder="دوّر على شهادة، تدريب، مسار أو فاوتشر" autofocus><button class="iconbtn" data-close="1">✕</button></div><div id="hits"></div>`;
+    el.innerHTML = `<div class="box"><input id="q" placeholder="دوّر على شهادة، تدريب، وظيفة أو فاوتشر" autofocus><button class="iconbtn" data-close="1">✕</button></div><div id="hits"></div>`;
     const input = el.querySelector('#q');
     const hits = el.querySelector('#hits');
     const draw = () => {
@@ -427,5 +624,4 @@
   /* ---------- boot ---------- */
   window.addEventListener('hashchange', render);
   render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 })();

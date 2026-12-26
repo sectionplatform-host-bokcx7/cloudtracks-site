@@ -1,16 +1,50 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-build="signal-1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cloud Tracks — مسارات الكلاود</title>
 <meta name="description" content="كل مسارات الكلاود: شهادات AWS وAzure وGoogle وOracle وIBM، تدريبات جديدة، فاوتشرز مفتوحة، ووظائف كلاود نزلت حديثًا.">
-<meta name="theme-color" content="#070a12">
+<meta name="theme-color" content="#f2f2ed">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" href="./favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="./fonts.css">
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=signal-1">
+<script>
+(() => {
+  const service = navigator.serviceWorker;
+  if (!service) return;
+  let previous = service.controller;
+  let reloading = false;
+  service.addEventListener('controllerchange', () => {
+    const controller = service.controller;
+    const replacing = previous && previous !== controller;
+    previous = controller;
+    if (!replacing || !controller || reloading) return;
+    const channel = new MessageChannel();
+    const check = setTimeout(() => channel.port1.close(), 5000);
+    channel.port1.onmessage = ({data}) => {
+      clearTimeout(check);
+      channel.port1.close();
+      if (!reloading && service.controller === controller && data !== document.documentElement.dataset.build) {
+        reloading = true;
+        location.reload();
+      }
+    };
+    controller.postMessage('cloudtracks-build', [channel.port2]);
+  });
+  service.register('./sw.js', {updateViaCache: 'none'}).then(registration => {
+    let checkedAt = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - checkedAt > 60000) {
+        checkedAt = Date.now();
+        registration.update().catch(() => {});
+      }
+    });
+  }).catch(() => {});
+})();
+</script>
 </head>
 <body>
 <div id="app" class="app"></div>
@@ -19,6 +53,6 @@
 <div class="search" id="search" hidden></div>
 <script src="./data.js"></script>
 <script src="./jobs.js"></script>
-<script src="./app.js"></script>
+<script src="./app.js?v=signal-1"></script>
 </body>
 </html>
