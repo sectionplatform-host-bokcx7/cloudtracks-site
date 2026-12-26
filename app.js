@@ -310,21 +310,24 @@
   function trackPage(id, providerSel) {
     const t = trackById(id);
     if (!t) return notFound();
-    const provs = Object.keys(t.ladder || {});
-    const pid = providerSel && t.ladder[providerSel] ? providerSel : provs[0];
-    const list = (t.ladder[pid] || []);
+    const ladder = t.ladder || {};
+    const available = Object.keys(ladder).filter(p => ladder[p]?.length);
+    const provs = [...new Set([...D.providers.map(p => p.id), ...Object.keys(ladder)])];
+    const pid = provs.includes(providerSel) ? providerSel : (available[0] || provs[0]);
+    const providerName = P[pid]?.name || pid;
+    const list = ladder[pid] || [];
     const pr = trackProgress(t);
     return topBar() + trackTabs(t.id) + `<section class="hero signal-hero section-hero" style="--page-accent:${t.hue}">
         ${SIGNAL}<span class="kicker" dir="ltr"><i></i> ${esc(t.en)}</span>
         <h1>${esc(t.name)}</h1>
         <p class="lede">${esc(t.tagline)}</p>
         <div class="stats"><div class="stat"><b>${pr.done}/${pr.total}</b><span>شهادات خلصتها</span></div>
-          <div class="stat"><b>${provs.length}</b><span>مزودين</span></div></div>
+          <div class="stat"><b>${available.length}</b><span>مزودين</span></div></div>
       </section>
 
-      <div class="prov" role="tablist">${provs.map(p => `<button role="tab" aria-selected="${p === pid}" data-act="prov" data-track="${t.id}" data-prov="${p}">${esc(P[p] ? P[p].name : p)}</button>`).join('')}</div>
+      <div class="prov" role="tablist" aria-label="مزودين الكلاود" style="--hue:${t.hue}">${provs.map(p => `<button type="button" role="tab" id="provider-${esc(p)}" aria-selected="${p === pid}" aria-controls="provider-ladder" data-act="prov" data-track="${t.id}" data-prov="${esc(p)}">${esc(P[p]?.name || p)}</button>`).join('')}</div>
 
-      <section class="sec" style="--hue:${t.hue};margin-top:6px"><div class="sechead"><h2>سلم ${esc(P[pid] ? P[pid].name : pid)}</h2><span style="font-size:11.5px;color:var(--muted)">${list.length} شهادة</span></div>
+      <section class="sec" id="provider-ladder" role="tabpanel" aria-labelledby="provider-${esc(pid)}" style="--hue:${t.hue};margin-top:6px"><div class="sechead"><h2>سلم ${esc(providerName)}</h2><span style="font-size:11.5px;color:var(--muted)">${list.length} شهادة</span></div>
         <div class="ladder">${list.map((c, i) => {
           const key = t.id + '|' + pid + '|' + c.name;
           const done = isDone(key);
@@ -339,7 +342,7 @@
                 <button data-act="saved" data-key="${esc(key)}" data-on="${saves[key] ? 1 : 0}">${saves[key] ? 'محفوظة ★' : 'حفظ'}</button>
               </div>
             </div></div>`;
-        }).join('') || '<div class="empty">مفيش شهادات لهذا المزود في المسار ده.</div>'}</div></section>
+        }).join('') || '<div class="empty">مفيش شهادات للمزود ده في المسار ده.</div>'}</div></section>
 
       <section class="sec"><div class="sechead"><h2>تدريبات المسار</h2></div>
         ${(t.trainings || []).map(tr => `<div class="cert" style="margin-bottom:9px">
@@ -450,15 +453,18 @@
   function notFound() { return topBar() + '<div class="empty">الصفحة مش موجودة.</div>'; }
 
   /* ---------- render ---------- */
-  let vfilter = 'all', vprov = 'all', curTrack = '', curProv = '', jfilter = 'all';
+  let vfilter = 'all', vprov = 'all', jfilter = 'all';
+  const providerByTrack = new Map();
   function render() {
     const r = route();
     let html = '';
     if (r.page === 'home') html = home();
-    else if (r.page === 'tracks') html = trackPage(D.tracks[0].id, '');
+    else if (r.page === 'tracks' || r.page === 'track') {
+      const id = r.page === 'tracks' ? D.tracks[0].id : r.arg;
+      html = trackPage(id, providerByTrack.get(id));
+    }
     else if (r.page === 'jobs') html = jobsPage(jfilter === 'fit' && !activeProfile() ? 'all' : jfilter);
     else if (r.page === 'profile') html = profilePage();
-    else if (r.page === 'track') html = trackPage(r.arg, curTrack === r.arg ? curProv : '');
     else if (r.page === 'vouchers') html = vouchersPage(vfilter, vprov);
     else if (r.page === 'review') html = reviewPage();
     else if (r.page === 'saved') html = savedPage();
@@ -491,8 +497,15 @@
     if (!el) return;
     const act = el.dataset.act;
     if (act === 'prov') {
-      curTrack = el.dataset.track; curProv = el.dataset.prov;
-      render(); return;
+      providerByTrack.set(el.dataset.track, el.dataset.prov);
+      const scrollY = window.scrollY;
+      const selector = '.ttabs, .prov';
+      const scrollLeft = [...document.querySelectorAll(selector)].map(strip => strip.scrollLeft);
+      render();
+      document.querySelectorAll(selector).forEach((strip, i) => { strip.scrollLeft = scrollLeft[i]; });
+      window.scrollTo(0, scrollY);
+      document.getElementById(`provider-${el.dataset.prov}`)?.focus({preventScroll: true});
+      return;
     }
     if (act === 'profile-save') {
       const value = id => document.getElementById(id).value;
