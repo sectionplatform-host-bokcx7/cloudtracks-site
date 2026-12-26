@@ -645,7 +645,7 @@
     const pct = steps.length ? rp.pct : pr.pct;
     const segs = 6;
     const lit = Math.round(pct / 100 * segs);
-    return `<a class="mapnode mapnode--${kind}" href="#/track/${esc(t.id)}" style="--hue:${esc(t.hue || '#b8ed8a')}">
+    return `<a class="mapnode mapnode--${kind}" href="#/track/${esc(t.id)}" style="--hue:${esc(t.hue || '#b8ed8a')};--i:${D.tracks.indexOf(t) % 6}">
       <span class="mapdot" aria-hidden="true"></span>
       <span class="mn-motif" aria-hidden="true">${MOTIF_SVG[idn.motif]}</span>
       <span class="mn-body">
@@ -742,7 +742,7 @@
           const key = stepKey(t, s.i), done = isDone(key);
           const open = steps.find(x => !isDone(stepKey(t, x.i)));
           const now = !done && open && open.i === s.i;
-          return `<div class="pstep ${done ? 'done' : ''}${now ? ' now' : ''}" data-i="${s.i}" id="${stepId(t, s.i)}">
+          return `<div class="pstep ${done ? 'done' : ''}${now ? ' now' : ''}" data-i="${s.i}" style="--i:${s.i}" id="${stepId(t, s.i)}">
             ${now ? '<span class="pnow">ابدأ من هنا</span>' : ''}
             <span class="pnum">${done ? '✓' : s.i + 1}</span>
             <div class="pbody">
