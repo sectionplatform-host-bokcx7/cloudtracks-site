@@ -36,6 +36,19 @@ window.JOBS = {
       note: "برنامج تخرّج في أمن الكلاود: 0–4 سنين خبرة، و«الخبرة السابقة مفيدة بس مش مطلوبة»، والتقديم مفتوح لحد أكتوبر ٢٠٢٧."
     },
     {
+      id: "pwc-cloud-intern",
+      group: "egypt",
+      title: "ETIC, Cloud Engineering Intern",
+      company: "PwC ETIC",
+      place: "القاهرة — ETIC، من المكتب",
+      mode: "onsite",
+      level: "Intern/Trainee",
+      minYears: 0,
+      source: "PwC Careers",
+      link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Campus_Careers/job/ETIC--Cloud-Engineering-Intern_685361WD",
+      note: "تدريب في هندسة الكلاود جوه ETIC، والتقديم مفتوح على صفحة PwC من غير تاريخ إعلان معلن."
+    },
+    {
       id: "pwc-cloudsec-associate",
       group: "egypt",
       title: "Cyber Security - Cloud Security Associate",
