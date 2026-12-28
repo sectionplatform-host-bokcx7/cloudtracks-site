@@ -941,7 +941,7 @@
       <div class="jhead"><span class="jco">${esc(j.company)}</span><span class="jmode ${esc(j.mode)}">${mode}</span></div>
       <h3>${esc(j.title)}</h3>${jobFit(j)}
       ${j.note ? `<p class="jdesc">${esc(j.note)}</p>` : ''}
-      <div class="jmeta"><span>${esc(j.place)}</span><i>·</i><span>اتنشرت ${esc(fmtDate(j.posted))}</span></div>
+      <div class="jmeta"><span>${esc(j.place)}</span><i>·</i><span>${j.applyBy ? `التقديم مفتوح لحد ${esc(fmtDate(j.applyBy))}` : j.posted ? `اتنشرت ${esc(fmtDate(j.posted))}` : 'التاريخ غير معلن'}</span></div>
       <div class="jfoot"><span class="jlv">${esc(j.level)}</span><span class="jsrc">${esc(j.source)}</span>
         <a class="jgo" href="${esc(j.link)}" target="_blank" rel="noopener">الوظيفة ↗</a></div>
     </article>`;

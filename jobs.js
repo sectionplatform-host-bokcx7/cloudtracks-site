@@ -22,6 +22,34 @@ window.JOBS = {
       note: "بنية تحتية وCI/CD لبيئات كلاود، وتأمينها وتكلفتها."
     },
     {
+      id: "pwc-cloudsec-graduate",
+      group: "egypt",
+      title: "Cyber Security - Cloud Security - Graduate Program",
+      company: "PwC ETIC",
+      place: "القاهرة — ETIC، من المكتب",
+      mode: "onsite",
+      level: "Graduate · Intern/Trainee",
+      minYears: 0,
+      applyBy: "2027-10-19",
+      source: "PwC Careers",
+      link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Experienced_Careers/job/ETIC--Cyber-Security---Cloud-Security---Graduate-Program_768012WD",
+      note: "برنامج تخرّج في أمن الكلاود: 0–4 سنين خبرة، و«الخبرة السابقة مفيدة بس مش مطلوبة»، والتقديم مفتوح لحد أكتوبر ٢٠٢٧."
+    },
+    {
+      id: "pwc-cloudsec-associate",
+      group: "egypt",
+      title: "Cyber Security - Cloud Security Associate",
+      company: "PwC ETIC",
+      place: "القاهرة — ETIC، من المكتب",
+      mode: "onsite",
+      level: "Associate · 0–4 سنوات",
+      minYears: 0,
+      applyBy: "2027-10-19",
+      source: "PwC Careers",
+      link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Experienced_Careers/job/ETIC--Cyber-Security---Cloud-Security-Associate_768015WD",
+      note: "نفس الفريق بمستوى Associate: مراجعات أمن البيئات السحابية وCSPM، وبيذكروا AZ-900 وSC-900 وAWS Cloud Practitioner."
+    },
+    {
       id: "partnerone-azure",
       group: "egypt",
       title: "Senior Hosting Engineer - Azure",
