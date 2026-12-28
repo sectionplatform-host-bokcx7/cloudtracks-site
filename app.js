@@ -942,6 +942,7 @@
       <h3>${esc(j.title)}</h3>${jobFit(j)}
       ${j.note ? `<p class="jdesc">${esc(j.note)}</p>` : ''}
       <div class="jmeta"><span>${esc(j.place)}</span><i>·</i><span>${j.applyBy ? `التقديم مفتوح لحد ${esc(fmtDate(j.applyBy))}` : j.posted ? `اتنشرت ${esc(fmtDate(j.posted))}` : 'التاريخ غير معلن'}</span></div>
+      ${j.elig ? `<p class="jdesc jelig"><b>شرط:</b> ${esc(j.elig)}</p>` : ''}
       <div class="jfoot"><span class="jlv">${esc(j.level)}</span><span class="jsrc">${esc(j.source)}</span>
         <a class="jgo" href="${esc(j.link)}" target="_blank" rel="noopener">الوظيفة ↗</a></div>
     </article>`;
