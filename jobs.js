@@ -23,6 +23,19 @@ window.JOBS = {
       note: "بنية تحتية وCI/CD لبيئات كلاود، وتأمينها وتكلفتها."
     },
     {
+      id: "sumerge-platform-engineer",
+      group: "egypt",
+      title: "Platform Engineer",
+      company: "Sumerge",
+      place: "القاهرة، هجين",
+      mode: "hybrid",
+      level: "Junior · ~سنتين خبرة",
+      source: "Workable",
+      link: "https://jobs.workable.com/view/bpJU2vJ6qzy962bKZwZ4i3/hybrid-platform-engineer-in-cairo-at-sumerge",
+      elig: "بكالوريوس أو دبلوم في علوم الحاسب أو هندسة أو مجال قريب · خبرة حوالي سنتين في Platform Engineering أو DevOps أو Infrastructure أو SysAdmin",
+      note: "أتمتة وCI/CD على Kubernetes وOpenShift، مراقبة بـPrometheus وGrafana وELK، وIaC. الإعلان منشور من حوالي ٣ شهور ولسه مفتوح للتقديم."
+    },
+    {
       id: "pwc-cloudsec-graduate",
       group: "egypt",
       title: "Cyber Security - Cloud Security - Graduate Program",
@@ -163,20 +176,6 @@ window.JOBS = {
       source: "Canonical",
       link: "https://job-boards.greenhouse.io/canonical/jobs/8456286",
       note: "وظيفة تخرّج مفتوحة لأي مكان في العالم — أقرب باب هنا لبداية من مصر."
-    },
-    {
-      id: "canonical-sre",
-      group: "remote",
-      title: "Senior Site Reliability Engineer - Public Cloud",
-      company: "Canonical",
-      place: "ريمونت — EMEA",
-      mode: "remote",
-      level: "Senior",
-      elig: "سجل أكاديمي متميز (مدرسة وجامعة)",
-      posted: "2026-12-11",
-      source: "Canonical",
-      link: "https://job-boards.greenhouse.io/canonical/jobs/8476430",
-      note: "صور Ubuntu على AWS وAzure وGCP — شغل SRE على كلاود حقيقي."
     },
   ]
 };
