@@ -36,6 +36,32 @@ window.JOBS = {
       note: "برنامج تخرّج في أمن الكلاود: 0–4 سنين خبرة، و«الخبرة السابقة مفيدة بس مش مطلوبة»، والتقديم مفتوح لحد أكتوبر ٢٠٢٧."
     },
     {
+      id: "pwc-aws-associate",
+      group: "egypt",
+      title: "ETIC, AWS Cloud Engineer - Associate",
+      company: "PwC ETIC",
+      place: "القاهرة — ETIC، من المكتب",
+      mode: "onsite",
+      level: "Associate",
+      posted: "2025-11-04",
+      source: "PwC Careers",
+      link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Experienced_Careers/job/ETIC--AWS-Cloud-Engineer---Associate_673228WD",
+      note: "مهندس AWS بمستوى Associate: خدمات AWS الأساسية وAmazon Connect/Lex وIaC، وبيطلب شهادة AWS (Cloud Practitioner أو SAA). الإعلان مفتوح ومستمر من ٢٠٢٥."
+    },
+    {
+      id: "pwc-devops-associate",
+      group: "egypt",
+      title: "ETIC, DevOps Engineer - Associate",
+      company: "PwC ETIC",
+      place: "القاهرة — ETIC، من المكتب",
+      mode: "onsite",
+      level: "Associate",
+      posted: "2026-09-21",
+      source: "PwC Careers",
+      link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Experienced_Careers/job/ETIC--DevOps-Engineer--Associate_762177WD",
+      note: "مهندس DevOps بمستوى Associate جوه ETIC: تشغيل وإدارة البنية السحابية والعمليات لعملاء الشركة."
+    },
+    {
       id: "pwc-cloud-intern",
       group: "egypt",
       title: "ETIC, Cloud Engineering Intern",
@@ -46,7 +72,7 @@ window.JOBS = {
       minYears: 0,
       source: "PwC Careers",
       link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Campus_Careers/job/ETIC--Cloud-Engineering-Intern_685361WD",
-      note: "تدريب في هندسة الكلاود جوه ETIC، والتقديم مفتوح على صفحة PwC من غير تاريخ إعلان معلن."
+      note: "برنامج تدريب شتوي في الكلاود جوه ETIC لطلبة السنة النهائية (تخرّج ٢٠٢٦)، ودور ضمن الـContingent Workforce يعني مش توظيف مباشر في PwC. الصفحة مش ناشرة تاريخ إعلان."
     },
     {
       id: "pwc-cloudsec-associate",
@@ -115,19 +141,6 @@ window.JOBS = {
       link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Experienced_Careers/job/ETIC--Platform---Cloud-DevOps---Senior-Associate_780984WD",
       note: "منصات وDevOps جوه مركز تكنولوجيا PwC في القاهرة."
     },
-    {
-      id: "vertex-azure",
-      group: "egypt",
-      title: "Middle Azure Cloud Engineer",
-      company: "Vertex Technologies",
-      place: "القاهرة — من المكتب",
-      mode: "onsite",
-      level: "Mid · 2+ سنوات",
-      posted: "2026-12-04",
-      source: "Alion",
-      link: "https://alion.io/job/vertex-technologies-middle-azure-cloud-engineer",
-      note: "أقرب وظيفة هنا لمستوى junior: Azure وPowerShell وخبرة سنتين. التقديم على Alion محتاج حساب مجاني."
-    },
 
     /* ---------- ريموت ---------- */
     {
@@ -156,18 +169,5 @@ window.JOBS = {
       link: "https://job-boards.greenhouse.io/canonical/jobs/8476430",
       note: "صور Ubuntu على AWS وAzure وGCP — شغل SRE على كلاود حقيقي."
     },
-    {
-      id: "jibble-sre",
-      group: "remote",
-      title: "Site Reliability Engineer (DevOps)",
-      company: "Jibble Group",
-      place: "ريمونت — UTC إلى UTC+8",
-      mode: "remote",
-      level: "Mid / Senior",
-      posted: "2026-12-05",
-      source: "We Work Remotely",
-      link: "https://weworkremotely.com/remote-jobs/jibble-group-site-reliability-engineer-devops",
-      note: "شركة ريموت بالكامل؛ بتقبل توقيت مصر (UTC+2)."
-    }
   ]
 };
