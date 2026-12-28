@@ -42,12 +42,12 @@ window.JOBS = {
       company: "PwC ETIC",
       place: "القاهرة — ETIC، من المكتب",
       mode: "onsite",
-      level: "Associate · 0–4 سنوات",
+      level: "Associate",
       minYears: 0,
       applyBy: "2027-10-19",
       source: "PwC Careers",
       link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Experienced_Careers/job/ETIC--Cyber-Security---Cloud-Security-Associate_768015WD",
-      note: "نفس الفريق بمستوى Associate: مراجعات أمن البيئات السحابية وCSPM، وبيذكروا AZ-900 وSC-900 وAWS Cloud Practitioner."
+      note: "نفس الفريق بمستوى Associate (0–4 سنين خبرة): مراجعات أمن البيئات السحابية وCSPM، وبيذكروا AZ-900 وSC-900 وAWS Cloud Practitioner."
     },
     {
       id: "partnerone-azure",
