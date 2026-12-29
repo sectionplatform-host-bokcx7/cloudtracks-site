@@ -36,6 +36,19 @@ window.JOBS = {
       note: "أتمتة وCI/CD على Kubernetes وOpenShift، مراقبة بـPrometheus وGrafana وELK، وIaC. الإعلان منشور من حوالي ٣ شهور ولسه مفتوح للتقديم."
     },
     {
+      id: "madar-m365-junior",
+      group: "egypt",
+      title: "Junior Microsoft 365 Engineer",
+      company: "Madar",
+      place: "القاهرة — ريموت",
+      mode: "remote",
+      level: "Junior · 1–2 سنوات",
+      source: "Workable",
+      link: "https://jobs.workable.com/view/9sQ1kP2TWMHfDDhvnWuAD2/remote-junior-microsoft-365-engineer-in-cairo-at-madar",
+      elig: "خبرة 1–2 سنين في إدارة Microsoft 365 أو دعم IT · إنجليزي كويس · البكالوريوس «ميزة» مش شرط",
+      note: "إدارة Exchange Online وSharePoint وEntra ID (Azure AD)، سكريبتات PowerShell، وحماية الإيميل بـSPF وDKIM وDMARC. الإعلان منشور من حوالي شهر ولسه مفتوح."
+    },
+    {
       id: "pwc-cloudsec-graduate",
       group: "egypt",
       title: "Cyber Security - Cloud Security - Graduate Program",
@@ -146,20 +159,6 @@ window.JOBS = {
       source: "Workable",
       link: "https://jobs.workable.com/view/ap226DSPfvQsLtDj6HTXfs/cloud-network-%26-security-onboarding-engineer-in-new-cairo-city-at-zaintech",
       note: "أمن شبكات الكلاود الخاص: تقسيم الشبكة، سياسات، وتهيئة عملاء على VMware Cloud."
-    },
-    {
-      id: "pwc-etic-devops",
-      group: "egypt",
-      title: "ETIC, Platform & Cloud DevOps - Senior Associate",
-      company: "PwC ETIC",
-      place: "القاهرة — ETIC",
-      mode: "onsite",
-      level: "Senior Associate",
-      elig: "4+ سنين خبرة",
-      posted: "2026-12-21",
-      source: "PwC Careers",
-      link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Experienced_Careers/job/ETIC--Platform---Cloud-DevOps---Senior-Associate_780984WD",
-      note: "منصات وDevOps جوه مركز تكنولوجيا PwC في القاهرة."
     },
 
     /* ---------- ريموت ---------- */
