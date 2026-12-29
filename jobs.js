@@ -119,20 +119,6 @@ window.JOBS = {
       note: "نفس الفريق بمستوى Associate (0–4 سنين خبرة): مراجعات أمن البيئات السحابية وCSPM، وبيذكروا AZ-900 وSC-900 وAWS Cloud Practitioner."
     },
     {
-      id: "partnerone-azure",
-      group: "egypt",
-      title: "Senior Hosting Engineer - Azure",
-      company: "Partner One Software (Cincom)",
-      place: "ريموت — مصر",
-      mode: "remote",
-      level: "Senior",
-      elig: "3+ سنين خبرة عملية على Azure في بيئات إنتاج",
-      posted: "2026-12-26",
-      source: "Workable",
-      link: "https://jobs.workable.com/view/6cRrchFGPEZuwWyddkt8Vx/remote-senior-hosting-engineer---azure-in-egypt-at-partner-one-software-inc",
-      note: "استضافة وإدارة أنظمة على Azure لعملاء الشركة."
-    },
-    {
       id: "t63-cloud",
       group: "egypt",
       title: "Cloud Engineer",
@@ -162,6 +148,19 @@ window.JOBS = {
     },
 
     /* ---------- ريموت ---------- */
+    {
+      id: "canonical-assoc-support",
+      group: "remote",
+      title: "Associate Linux Support Engineer",
+      company: "Canonical",
+      place: "ريمونت — من أي مكان في العالم",
+      mode: "remote",
+      level: "Associate · مفيش سنوات مطلوبة",
+      source: "Canonical Careers",
+      link: "https://job-boards.greenhouse.io/canonical/jobs/6448444",
+      elig: "بكالوريوس في تخصص تقني (أو مسار بديل مقنع) · سجل أكاديمي قوي · شغل في ويك إند روتيشن",
+      note: "دعم لينكس وسحابة لعملاء Ubuntu: تشخيص اللوجز وملفات الإعداد، وشغل على Kubernetes وOpenStack. من البيت من أي مكان في العالم."
+    },
     {
       id: "canonical-grad",
       group: "remote",
