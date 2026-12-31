@@ -45,7 +45,7 @@ window.JOBS = {
       level: "Junior · 1–2 سنوات",
       source: "Workable",
       link: "https://jobs.workable.com/view/9sQ1kP2TWMHfDDhvnWuAD2/remote-junior-microsoft-365-engineer-in-cairo-at-madar",
-      elig: "خبرة 1–2 سنين في إدارة Microsoft 365 أو دعم IT · إنجليزي كويس · البكالوريوس «ميزة» مش شرط",
+      elig: "خبرة 1–2 سنين في إدارة Microsoft 365 أو دعم IT · إنجليزي كويس · البكالوريوس «ميزة» مش شرط · عقد (Contract) مش توظيف دائم",
       note: "إدارة Exchange Online وSharePoint وEntra ID (Azure AD)، سكريبتات PowerShell، وحماية الإيميل بـSPF وDKIM وDMARC. الإعلان منشور من حوالي شهر ولسه مفتوح."
     },
     {
