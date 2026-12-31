@@ -119,19 +119,19 @@ window.JOBS = {
       note: "نفس الفريق بمستوى Associate (0–4 سنين خبرة): مراجعات أمن البيئات السحابية وCSPM، وبيذكروا AZ-900 وSC-900 وAWS Cloud Practitioner."
     },
     {
-      id: "t63-cloud",
+      id: "pwc-idam-graduate",
       group: "egypt",
-      title: "Cloud Engineer",
-      company: "T63 (Talent 360)",
-      place: "المعادي — القاهرة، من المكتب",
+      title: "ETIC, Cybersecurity - IDAM - Graduate Program",
+      company: "PwC ETIC",
+      place: "القاهرة — ETIC، من المكتب",
       mode: "onsite",
-      level: "Mid · 3–5 سنوات",
-      elig: "3–5 سنين خبرة في هندسة الكلاود أو البنية التحتية أو إدارة الأنظمة",
-      minYears: 3,
-      posted: "2026-12-23",
-      source: "Workable",
-      link: "https://apply.workable.com/j/B1C074D1D6",
-      note: "Azure وOracle Cloud (OCI): ترحيل أنظمة وقواعد بيانات أوراكل، تأمينها ومراقبتها وتكلفتها."
+      level: "Graduate · Intern/Trainee",
+      elig: "0–4 سنين خبرة · مفيش رعاية تأشيرة (Work Visa Sponsorship: No)",
+      minYears: 0,
+      applyBy: "2027-10-27",
+      source: "PwC Careers",
+      link: "https://pwc.wd3.myworkdayjobs.com/en-US/Global_Experienced_Careers/job/ETIC--Cybersecurity---IDAM---Graduate-Program_769872WD",
+      note: "برنامج تخرّج في إدارة الهوية والوصول: دورة حياة الوصول، SSO وMFA، أدوار وصلاحيات، وربط التطبيقات بـ Microsoft Entra ID — ده أساس أمن الكلاود. مفيش خبرة IAM مطلوبة."
     },
     {
       id: "zaintech-cloudnet",
@@ -146,21 +146,22 @@ window.JOBS = {
       link: "https://jobs.workable.com/view/ap226DSPfvQsLtDj6HTXfs/cloud-network-%26-security-onboarding-engineer-in-new-cairo-city-at-zaintech",
       note: "أمن شبكات الكلاود الخاص: تقسيم الشبكة، سياسات، وتهيئة عملاء على VMware Cloud."
     },
+    {
+      id: "ritec-junior-devops",
+      group: "egypt",
+      title: "Junior DevOps Engineer (RIMAP)",
+      company: "RITEC",
+      place: "المعادي — القاهرة، هجين",
+      mode: "hybrid",
+      level: "Junior · 0–2 سنوات",
+      elig: "بكالوريوس علوم حاسب أو هندسة حاسب أو مجال قريب (أو خبرة عملية معادلة) · 0–2 سنين في DevOps أو إدارة أنظمة، والتدريب والمشاريع الشخصية الجدية بتتحسب · إنجليزي وعربي كويسين · التقديم على Alion محتاج حساب مجاني",
+      posted: "2026-12-13",
+      source: "Alion",
+      link: "https://alion.io/job/ritec-job-post-junior-devops-engineer-rimap",
+      note: "RITEC شركة مصرية للصيانة التنبؤية (من ١٩٩٤)، وRIMAP منتجهم: نشر Docker Compose على سيرفر كلاود وعلى ماكينات العميل جوه شبكات المصانع، مراقبة وتنبيهات، باكب واسترجاع، وسكريبتات Bash."
+    },
 
     /* ---------- ريموت ---------- */
-    {
-      id: "canonical-assoc-support",
-      group: "remote",
-      title: "Associate Linux Support Engineer",
-      company: "Canonical",
-      place: "ريمونت — من أي مكان في العالم",
-      mode: "remote",
-      level: "Associate · مفيش سنوات مطلوبة",
-      source: "Canonical Careers",
-      link: "https://job-boards.greenhouse.io/canonical/jobs/6448444",
-      elig: "بكالوريوس في تخصص تقني (أو مسار بديل مقنع) · سجل أكاديمي قوي · شغل في ويك إند روتيشن",
-      note: "دعم لينكس وسحابة لعملاء Ubuntu: تشخيص اللوجز وملفات الإعداد، وشغل على Kubernetes وOpenStack. من البيت من أي مكان في العالم."
-    },
     {
       id: "canonical-grad",
       group: "remote",
