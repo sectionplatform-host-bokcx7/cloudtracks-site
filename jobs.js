@@ -134,17 +134,17 @@ window.JOBS = {
       note: "برنامج تخرّج في إدارة الهوية والوصول: دورة حياة الوصول، SSO وMFA، أدوار وصلاحيات، وربط التطبيقات بـ Microsoft Entra ID — ده أساس أمن الكلاود. مفيش خبرة IAM مطلوبة."
     },
     {
-      id: "zaintech-cloudnet",
+      id: "vois-work-experience-2027",
       group: "egypt",
-      title: "Cloud Network & Security Onboarding Engineer",
-      company: "ZainTECH",
-      place: "القاهرة الجديدة — من المكتب",
-      mode: "onsite",
-      level: "Mid",
-      posted: "2026-12-18",
-      source: "Workable",
-      link: "https://jobs.workable.com/view/ap226DSPfvQsLtDj6HTXfs/cloud-network-%26-security-onboarding-engineer-in-new-cairo-city-at-zaintech",
-      note: "أمن شبكات الكلاود الخاص: تقسيم الشبكة، سياسات، وتهيئة عملاء على VMware Cloud."
+      title: "VOIS EG Work Experience Programme 2027 - Technology",
+      company: "VOIS (Vodafone)",
+      place: "مصر — القاهرة، هجين",
+      mode: "hybrid",
+      level: "Internship · 6 شهور (فبراير–يوليو ٢٠٢٧)",
+      elig: "طلبة متخرجين في ٢٠٢٧ · بكالوريوس علوم حاسب أو هندسة حاسب أو Business Informatics · التقديم على Jobstore محتاج حساب مجاني",
+      source: "Jobstore",
+      link: "https://www.jobstore.com/eg/job/l37931924/vois-eg-work-experience-programme-2027-technology-job",
+      note: "برنامج خبرة ٦ شهور جوه فريق التكنولوجيا في VOIS، ومسارات البرنامج فيها DevOps وDevSecOps وCloud جنب الـData والـAI. الإعلان مش ناشر تاريخ، والتقديم بيفتح صفحة الشركة بعد حساب Jobstore."
     },
     {
       id: "ritec-junior-devops",
